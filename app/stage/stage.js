@@ -478,7 +478,7 @@
      Nasceu do teste no OBS do Gabriel (02/12), em que as docas ficaram brancas. Precisa do OBS aberto com
      --enable-media-stream e do mascote em https (o modelo não baixa de arquivo local). Nada aparece na tela da live:
      o estado vai para o painel de depuração e para mascote:voz-estado:<canal> (o painel mostra). */
-  var vozEstado = null;
+  var vozEstado = null, vozPico = 0, vozOuviu = null;                      // vozPico: nível do microfone (0..1) para a depuração
   function carregaJs(src) {
     return new Promise(function (ok, erro) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { erro(new Error("não carregou " + src)); }; document.head.appendChild(s); });
   }
@@ -495,7 +495,10 @@
       var ch = (get("chamada") || "").trim();
       var nv = ch ? M.nomeNaVoz(ch, M.temPalavraVoz) : M.nomeNaVoz(petName, M.temPalavraVoz);
       if (!nv.ok) { anotaVozEstado({ estado: "erro", msg: "o reconhecedor não conhece \"" + (ch || petName) + "\": ponha chamada=<palavra comum> no link" }); return; }
-      var ouvido = M.createOuvido({ base: "voz/", petName: petName, chamada: nv.chamada, aoEstado: anotaVozEstado,
+      var mic = null; try { mic = localStorage.getItem("mascote:voz-mic:" + channel) || null; } catch (e) { /* ok */ }   // o microfone escolhido no painel, se houver
+      var ouvido = M.createOuvido({ base: "voz/", petName: petName, chamada: nv.chamada, deviceId: mic, aoEstado: anotaVozEstado,
+        aoNivel: function (n) { vozPico = Math.max(vozPico * 0.97, n); },
+        aoOuvir: function (t) { vozOuviu = { texto: t, t: Date.now() }; },
         aoComando: function (cmd) { pushVoz(cmd.texto); } });
       M.ouvidoDoMascote = ouvido;
       ouvido.ligar();
@@ -748,7 +751,8 @@
         "fôlego <span class='bar'><i style='width:" + (100 - st.fatigue) + "%'></i></span> " + st.fatigueStage + "<br>" +
         "humor: " + st.mood + (st.cur ? " · fazendo: " + st.cur : "") + "<br>" +
         (histInfo ? histInfo + "<br>" : "") +
-        (vozEstado ? "orelha: " + String(vozEstado.msg || vozEstado.estado).replace(/[<>&]/g, "") + "<br>" : "") +
+        (vozEstado ? "orelha: " + String(vozEstado.estado === "ouvindo" ? "ouvindo · mic " + "▮".repeat(Math.round(vozPico * 10)) + "▯".repeat(10 - Math.round(vozPico * 10)) : (vozEstado.msg || vozEstado.estado)).replace(/[<>&]/g, "") +
+          (vozOuviu && Date.now() - vozOuviu.t < 8000 ? " · entendeu \"" + String(vozOuviu.texto).replace(/[<>&]/g, "") + "\"" : "") + "<br>" : "") +
         (vozUltimo ? "voz: \"" + String(vozUltimo.texto).replace(/[<>&]/g, "") + "\" há " + Math.round((Date.now() - vozUltimo.t) / 1000) + " s<br>" : "") +
         (cuidados ? (function (v) { return "barriga " + v.barriga + " · limpeza " + v.limpeza + " · diversão " + v.diversao + " · carinho " + v.carinho + "<br>"; })(cuidados.valores()) : "") +
         (function (r) { return "live: <b>" + ritmo.nome() + "</b> (" + r.motivo + ") · fala ×" + r.fala + " · som: " + r.som + (r.voz ? " + voz" : "") +

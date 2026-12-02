@@ -112,7 +112,9 @@
       }).catch(function (e) {
         desligar(true);
         var n = e && e.name;
-        var msg = n === "NotFoundError" || n === "NotReadableError" ? (root.obsstudio ? "o OBS bloqueou o microfone: abra o OBS com --enable-media-stream (veja a ajuda abaixo)" : "não achei microfone")
+        // dentro do OBS, sem --enable-media-stream o erro chega como NotFoundError (doca) ou NotAllowedError (fonte): a saída é a mesma
+        var msg = root.obsstudio && /^(NotFoundError|NotReadableError|NotAllowedError)$/.test(n) ? "o OBS bloqueou o microfone: feche o OBS e abra pelo atalho com --enable-media-stream"
+                : n === "NotFoundError" || n === "NotReadableError" ? "não achei microfone"
                 : n === "NotAllowedError" ? "o microfone foi recusado (libere no cadeado da barra de endereço)"
                 : (e && e.message) || String(e);
         estado("erro", msg);
