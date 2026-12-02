@@ -474,6 +474,34 @@
   }
   M.vozDoStreamer = function (texto) { pushVoz(texto); };                 // para o painel de teste
 
+  /* O PRÓPRIO MASCOTE OUVE (ouvir=1 no link): a fonte do OBS liga o microfone e reconhece sozinha, sem painel nem doca.
+     Nasceu do teste no OBS do Gabriel (02/12), em que as docas ficaram brancas. Precisa do OBS aberto com
+     --enable-media-stream e do mascote em https (o modelo não baixa de arquivo local). Nada aparece na tela da live:
+     o estado vai para o painel de depuração e para mascote:voz-estado:<canal> (o painel mostra). */
+  var vozEstado = null;
+  function carregaJs(src) {
+    return new Promise(function (ok, erro) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { erro(new Error("não carregou " + src)); }; document.head.appendChild(s); });
+  }
+  function anotaVozEstado(st) {
+    vozEstado = { estado: st.estado, msg: st.msg, t: Date.now() };
+    try { localStorage.setItem("mascote:voz-estado:" + (channel || "local"), JSON.stringify(vozEstado)); } catch (e) { /* ok */ }
+  }
+  if (get("ouvir") === "1") setTimeout(function () {
+    var faltam = [];
+    if (!M.createEscuta) faltam.push("core/escuta.js");
+    if (!M.createOuvido) faltam.push("voz/ouvido.js");
+    if (!M.palavrasVoz) faltam.push("voz/palavras-pt.js");
+    faltam.reduce(function (p, src) { return p.then(function () { return carregaJs(src); }); }, Promise.resolve()).then(function () {
+      var ch = (get("chamada") || "").trim();
+      var nv = ch ? M.nomeNaVoz(ch, M.temPalavraVoz) : M.nomeNaVoz(petName, M.temPalavraVoz);
+      if (!nv.ok) { anotaVozEstado({ estado: "erro", msg: "o reconhecedor não conhece \"" + (ch || petName) + "\": ponha chamada=<palavra comum> no link" }); return; }
+      var ouvido = M.createOuvido({ base: "voz/", petName: petName, chamada: nv.chamada, aoEstado: anotaVozEstado,
+        aoComando: function (cmd) { pushVoz(cmd.texto); } });
+      M.ouvidoDoMascote = ouvido;
+      ouvido.ligar();
+    }).catch(function (e) { anotaVozEstado({ estado: "erro", msg: e.message }); });
+  }, 3000);
+
   /* sinal de vida para o painel (ele mostra "ligado ao Bolota · live: jogo · meta 64%") */
   if (!demo) setInterval(function () {
     try {
@@ -720,6 +748,7 @@
         "fôlego <span class='bar'><i style='width:" + (100 - st.fatigue) + "%'></i></span> " + st.fatigueStage + "<br>" +
         "humor: " + st.mood + (st.cur ? " · fazendo: " + st.cur : "") + "<br>" +
         (histInfo ? histInfo + "<br>" : "") +
+        (vozEstado ? "orelha: " + String(vozEstado.msg || vozEstado.estado).replace(/[<>&]/g, "") + "<br>" : "") +
         (vozUltimo ? "voz: \"" + String(vozUltimo.texto).replace(/[<>&]/g, "") + "\" há " + Math.round((Date.now() - vozUltimo.t) / 1000) + " s<br>" : "") +
         (cuidados ? (function (v) { return "barriga " + v.barriga + " · limpeza " + v.limpeza + " · diversão " + v.diversao + " · carinho " + v.carinho + "<br>"; })(cuidados.valores()) : "") +
         (function (r) { return "live: <b>" + ritmo.nome() + "</b> (" + r.motivo + ") · fala ×" + r.fala + " · som: " + r.som + (r.voz ? " + voz" : "") +

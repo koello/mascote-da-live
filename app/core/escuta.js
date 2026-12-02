@@ -120,7 +120,8 @@
           var falada = fr.join(" "), cmd = PARA[falada], fim = ini + fr.length;
           if (falada === "meta") {                                  // "meta quinhentos reais" → "meta 500 reais"; "meta" sozinho = quanto falta
             var num = lerNumero(toks, fim);
-            if (num) { cmd = "meta " + num.n; fim = num.fim; if (toks[fim] === "reais" || toks[fim] === "real") { cmd += " reais"; fim++; } }
+            // na voz o único valor é dinheiro, e o "reais" do fim às vezes se perde: vai sempre "reais" (com meta já criada, só atualiza)
+            if (num) { cmd = "meta " + num.n + " reais"; fim = num.fim; if (toks[fim] === "reais" || toks[fim] === "real") fim++; }
           }
           // confiança: o reconhecedor devolve uma nota por palavra; nome + comando precisam estar firmes
           if (palavras && palavras.length) {

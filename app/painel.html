@@ -327,6 +327,12 @@
     if (!window.obsstudio && lsg(KS)) ligaObs(lsg(KS));              // painel numa aba comum: o comando chega pela WebSocket do OBS
     pintaChamada(chamada() || nomeAtual().toLowerCase());
     if (lsg(KL) === "1") ligar();                                     // estava ligada: liga sozinha quando o painel (ou o OBS) abre de novo
+    /* o próprio mascote ouvindo (ouvir=1 no link da fonte): mostra o estado dele quando o painel não está ouvindo */
+    setInterval(function () {
+      if (ouvido && ouvido.estado().estado !== "parado") return;
+      var d = null; try { d = JSON.parse(lsg("mascote:voz-estado:" + C) || "null"); } catch (e) { /* ok */ }
+      if (d && Date.now() - d.t < 6 * 3600000) mostra({ estado: d.estado, msg: "o mascote ouve sozinho (ouvir=1): " + (d.msg || d.estado) });
+    }, 3000);
     return { ligar: ligar, desligar: desligar, ouvido: function () { return ouvido; } };
   })();
   window.__painel = { aj: aj, voz: voz };
