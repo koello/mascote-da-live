@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mascote da Live</title>
@@ -8,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mascote da Live: um mascote vivo na sua live">
 <meta property="og:description" content="O chat chama pelo nome e ele obedece. Grátis, sem login, pronto no OBS em 30 segundos.">
-<meta property="og:image" content="https://mascote.exemplo.com.br/img/og.png">
+<meta property="og:image" content="https://koello.github.io/mascote-da-live/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131118">
 <link rel="icon" type="image/png" href="img/cabeca.png">
@@ -188,6 +189,7 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
 </style>
 </head>
 <body>
+<div style="background:#ffcf3f;color:#1a1430;font:600 14px/1.4 system-ui,sans-serif;text-align:center;padding:6px 12px">🧪 Versão de teste. Quando sair a versão final, o mascote recomeça do ovo. Achou algo estranho? Conte para quem te mandou o link.</div>
 <div class="embrulho">
   <header class="topo">
     <a class="marca" href="#"><img src="img/cabeca.png" alt="" width="28" height="28">Mascote da Live</a>
@@ -389,7 +391,7 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
 (function () {
   "use strict";
   /* endereço do site (o build troca; em prévia fica vazio e ele não diz endereço nenhum) */
-  var SITE = "mascote.exemplo.com.br".indexOf("__") === 0 ? "" : "mascote.exemplo.com.br";
+  var SITE = "koello.github.io/mascote-da-live".indexOf("__") === 0 ? "" : "koello.github.io/mascote-da-live";
   var $ = function (id) { return document.getElementById(id); };
   var reduz = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
