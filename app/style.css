@@ -1,0 +1,118 @@
+/* ===== Overlay do mascote — fundo transparente para o OBS ===== */
+@font-face { font-family: "Pixelify Sans"; font-weight: 400; font-display: block;
+  src: url("assets/fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Pixelify Sans"; font-weight: 600; font-display: block;
+  src: url("assets/fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: block;
+  src: url("assets/fonts/pixelify-sans-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --ink: #1d1828;
+  --paper: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font-family: "Pixelify Sans", monospace; -webkit-font-smoothing: none; }
+
+/* onde o mascote "mora" na tela */
+#home { position: fixed; --s: 4; }
+#home.pos-br { right: 16px; bottom: calc(var(--s) * 6px); }
+#home.pos-bl { left: 16px;  bottom: calc(var(--s) * 6px); }
+#home.pos-bc { left: 50%; transform: translateX(-50%); bottom: calc(var(--s) * 6px); }
+#home.pos-tr { right: 16px; top: 16px; }
+#home.pos-tl { left: 16px;  top: 16px; }
+
+#mover { position: absolute; inset: 0; will-change: transform; }
+#pet { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* texto da plaquinha (a madeira é desenhada no canvas) */
+#placa {
+  position: absolute; display: none; flex-direction: column; align-items: center; justify-content: center;
+  color: #3a2418; text-align: center; line-height: 1.05; pointer-events: none; overflow: hidden;
+}
+#placa .t1 { font-weight: 700; white-space: nowrap; }
+#placa .t2 { font-weight: 600; white-space: nowrap; color: #8a4b22; }
+
+/* balão de fala em pixel art (cantos recortados em degrau) */
+#balao {
+  position: absolute; left: 0; bottom: 0; max-width: 330px; width: max-content;
+  background: var(--paper); color: var(--ink);
+  font-weight: 600; font-size: calc(var(--s) * 4.2px); line-height: 1.2;
+  padding: 7px 12px 8px; border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .28);
+  opacity: 0; transform: translateY(6px); transition: opacity .15s steps(3), transform .15s steps(3);
+  pointer-events: none; text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+#balao.show { opacity: 1; transform: translateY(0); }
+#balao .rest { visibility: hidden; }
+/* pensamento: cantos chanfrados, borda pontilhada e bolinhas no lugar do rabicho */
+#balao.pensa { border-style: dashed; color: #4a4263; border-radius: 12px; }
+#balao.pensa .tail { background: var(--paper); width: 9px; height: 9px; bottom: -15px; border: 3px solid var(--ink); border-radius: 50%; }
+#balao.pensa .tail::before { left: 9px; top: 9px; width: 5px; height: 5px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; }   /* texto ainda não "digitado": guarda o lugar para o balão não pular */
+#balao .tail {
+  position: absolute; bottom: -12px; width: 12px; height: 12px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 0 / 12px 3px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 3px 3px / 3px 3px no-repeat,
+    linear-gradient(var(--paper), var(--paper)) 6px 3px / 3px 3px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 9px 3px / 3px 3px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 6px 6px / 3px 3px no-repeat;
+}
+#balao .tail::before { content: ""; position: absolute; left: 3px; top: -3px; width: 6px; height: 3px; background: var(--paper); }
+
+/* plaquinha com o nome do mascote */
+#nameplate {
+  position: absolute; left: 50%; top: calc(100% - 2px); transform: translateX(-50%);
+  font-weight: 700; font-size: calc(var(--s) * 3px); color: #fff; letter-spacing: .5px;
+  padding: 2px 10px 3px; background: rgba(20, 14, 32, .72); border: 2px solid rgba(255, 255, 255, .18);
+  white-space: nowrap;
+}
+
+/* ferramentas (só com ?teste=1 ou ?debug=1) */
+#debug {
+  position: fixed; top: 10px; left: 10px; z-index: 50;
+  font: 600 13px/1.5 "Pixelify Sans", monospace; color: #e8e2ff;
+  background: rgba(16, 12, 28, .88); padding: 8px 12px; border: 2px solid #5b4a8a; min-width: 230px;
+}
+#debug .bar { display: inline-block; width: 90px; height: 8px; background: #3a2e5c; vertical-align: middle; }
+#debug .bar i { display: block; height: 100%; background: #5fd4a8; }
+#debug small { color: #9b90c2; }
+#debug hr { border: 0; border-top: 1px solid #3a2e5c; margin: 6px 0; }
+#debug .af { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+#debug .af span:first-child { width: 72px; color: #b8aee0; }
+#debug .af .bar { width: 80px; }
+#debug .af .bar i { background: #ff9f43; }
+#teste {
+  position: fixed; top: 10px; right: 10px; z-index: 50; width: 330px;
+  max-height: calc(100vh - 20px); overflow-y: auto;
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 10px;
+  background: rgba(16, 12, 28, .9); border: 2px solid #5b4a8a;
+}
+#teste .grp { width: 100%; color: #9b90c2; font: 700 12px "Pixelify Sans", monospace; margin-top: 4px; }
+#teste button {
+  font: 600 13px "Pixelify Sans", monospace; color: #fff; background: #6441a5; border: 0;
+  padding: 6px 9px; cursor: pointer; box-shadow: 0 3px 0 #3d2770;
+}
+#teste button:hover { background: #7a55c4; }
+#teste button:active { transform: translateY(2px); box-shadow: 0 1px 0 #3d2770; }
+
+/* modo cinema: sem plaquinha de nome e sem balão por cima do filme */
+body.cinema #nameplate { display: none; }
+body.cinema-mudo #balao { opacity: 0; }
+/* o streamer mandou ficar quieto ("Bolota, silêncio") ou sumir ("Bolota, some") */
+body.calado #balao { opacity: 0; }
+#home { transition: opacity .6s ease; }
+#home.sumido { opacity: 0; }
+
+/* cartão "Conectar com a Twitch" (só aparece com ?conectar=1, até conectar) */
+#conectar { position: fixed; right: 16px; top: 16px; max-width: 360px; z-index: 50; display: none;
+  background: #18122b; color: #f1ecff; border: 3px solid #9146ff; box-shadow: 0 6px 0 rgba(0,0,0,.4);
+  font: 500 15px/1.35 "Pixelify Sans", monospace; padding: 12px 14px; }
+#conectar.show { display: block; }
+#conectar.ok { border-color: #5fd4a8; }
+#conectar.err { border-color: #e04848; }
+#conectar b { display: block; font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+#conectar span { display: block; color: #cfc6f2; }
+#conectar u { color: #fff; }
+#conectar code { display: block; margin: 8px 0 4px; font: 700 34px "Pixelify Sans", monospace; letter-spacing: 4px; color: #ffcf3f; }
+#conectar small { display: block; color: #9a90c4; font-size: 12px; }

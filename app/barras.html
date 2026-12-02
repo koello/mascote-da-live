@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<title>Barrinhas do mascote</title>
+<!-- AS BARRINHAS DO MASCOTE (para o layout da live)
+     Outra "fonte de navegador" no OBS, separada do mascote, só com as necessidades dele: fome, limpeza,
+     diversão e carinho. Coloque onde quiser no layout; elas se mexem sozinhas conforme o chat cuida dele.
+
+       barras.html?canal=seucanal                 as quatro, empilhadas
+       barras.html?canal=seucanal&so=fome         só uma (crie uma fonte para cada barra e espalhe pelo layout)
+       barras.html?canal=seucanal&so=fome,limpeza duas
+
+     Opções (todas opcionais):
+       so=fome,limpeza,diversao,carinho   quais mostrar
+       estilo=coluna | linha              empilhadas (padrão) ou lado a lado
+       tam=2                              tamanho: 1 pequeno · 2 normal · 3 grande · 4 enorme
+       largura=40                         comprimento da barra (em "pixels" do desenho)
+       num=1                              mostra o número (62%)
+       rotulo=1                           mostra o nome da necessidade
+       nome=1                             mostra o nome do mascote em cima
+       fundo=1                            plaquinha escura atrás (para layout claro)
+       offline=esconder                   some quando o mascote não está aberto (padrão: fica apagadinha)
+       demo=1                             valores de mentira se mexendo, para posicionar no layout
+
+     Precisa estar no MESMO endereço do mascote (é de lá que os números vêm, pelo armazenamento do navegador do OBS).
+     Não fala com a Twitch, não lê chat, não guarda nada: só desenha quatro números. -->
+<style>
+  @font-face { font-family: "Pixelify Sans"; font-weight: 600; font-display: block; src: url("assets/fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); }
+  :root { --u: 3px; --w: 40; --ink: #1d1828; --fundo: #3a2e5c; --ok: #5fd4a8; --meio: #ffcf3f; --ruim: #ff5d5d; --brasa: #f06a28; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  body { font: 600 calc(var(--u) * 4.2) / 1 "Pixelify Sans", monospace; color: #fff; -webkit-font-smoothing: none; padding: calc(var(--u) * 2); }
+  #caixa { display: inline-flex; flex-direction: column; gap: calc(var(--u) * 2); transition: opacity .6s; }
+  body.linha #lista { flex-direction: row; gap: calc(var(--u) * 4); }
+  body.fundo #caixa { background: rgba(20, 14, 32, .8); box-shadow: 0 0 0 var(--u) var(--ink); padding: calc(var(--u) * 2) calc(var(--u) * 3); }
+  body.offline #caixa { opacity: .35; }
+  body.offline.esconder #caixa, body.sumido #caixa { opacity: 0; }
+  #titulo { display: none; text-shadow: var(--u) 0 var(--ink), calc(var(--u) * -1) 0 var(--ink), 0 var(--u) var(--ink), 0 calc(var(--u) * -1) var(--ink); letter-spacing: .5px; }
+  body.nome #titulo { display: block; }
+  #lista { display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
+  .b { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+  .b canvas { width: calc(var(--u) * 7); height: calc(var(--u) * 7); image-rendering: pixelated; flex: none; filter: drop-shadow(0 var(--u) 0 rgba(0, 0, 0, .35)); }
+  .b .rot { display: none; min-width: calc(var(--u) * 26); text-shadow: var(--u) 0 var(--ink), calc(var(--u) * -1) 0 var(--ink), 0 var(--u) var(--ink), 0 calc(var(--u) * -1) var(--ink); }
+  body.rotulo .b .rot { display: block; }
+  .b .tr { position: relative; width: calc(var(--u) * var(--w)); height: calc(var(--u) * 3); background: var(--fundo); box-shadow: 0 0 0 var(--u) var(--ink); margin: var(--u); }
+  .b .en { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ok); transition: width .9s steps(12), background-color .4s; }
+  .b .en::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--u); background: rgba(255, 255, 255, .28); }
+  .b.e1 .en { background: var(--meio); } .b.e2 .en, .b.e3 .en { background: var(--ruim); }
+  .b .n { display: none; min-width: calc(var(--u) * 13); text-align: right; text-shadow: var(--u) 0 var(--ink), calc(var(--u) * -1) 0 var(--ink), 0 var(--u) var(--ink), 0 calc(var(--u) * -1) var(--ink); }
+  body.num .b .n { display: block; }
+  /* precisando: a barra pisca devagar · crítico: o ícone treme. Discreto de propósito: é layout, não alerta */
+  .b.e2 .tr, .b.e3 .tr { animation: pisca 1.6s steps(2) infinite; }
+  .b.e3 canvas { animation: treme .5s steps(2) infinite; }
+  .b.subiu .tr { animation: subiu .7s steps(3) 1; }
+  @keyframes pisca { 50% { box-shadow: 0 0 0 var(--u) var(--ruim); } }
+  @keyframes treme { 50% { transform: translateX(var(--u)); } }
+  @keyframes subiu { 0% { box-shadow: 0 0 0 var(--u) #fff, 0 0 0 calc(var(--u) * 2) rgba(255, 255, 255, .5); } }
+  body.morto .b .en { background: #8d8a99; } body.morto .b .tr, body.morto .b canvas { animation: none; }
+  .b.brasa .en { background: var(--brasa) !important; }
+</style>
+</head>
+<body>
+<div id="caixa"><div id="titulo"></div><div id="lista"></div></div>
+<script src="pet/objetos.js"></script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  function get(k) { var v = q.get(k); return v == null ? null : v; }
+  var canal = (get("canal") || get("channel") || "").toLowerCase().replace(/^[#@]/, "").trim();
+  var KEY = "mascote:barras:" + (canal || "local");
+  var NEEDS = ["barriga", "limpeza", "diversao", "carinho"];
+  var APELIDO = { fome: "barriga", barriga: "barriga", comida: "barriga", limpeza: "limpeza", higiene: "limpeza", banho: "limpeza",
+                  diversao: "diversao", tedio: "diversao", carinho: "carinho", afeto: "carinho", social: "carinho" };
+  var ROTULO = { barriga: "fome", limpeza: "limpeza", diversao: "diversão", carinho: "carinho", brasa: "brasa" };
+  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  var quais = (get("so") || get("barra") || "").split(/[,\s]+/).map(function (w) { return APELIDO[norm(w)]; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+  var todas = !quais.length; if (todas) quais = NEEDS.slice();
+
+  var tam = Math.max(1, Math.min(6, parseFloat(get("tam") || "2") || 2));
+  document.documentElement.style.setProperty("--u", (1 + tam) + "px");
+  document.documentElement.style.setProperty("--w", String(Math.max(10, Math.min(120, parseInt(get("largura") || "40", 10) || 40))));
+  var B = document.body.classList;
+  if (get("estilo") === "linha") B.add("linha");
+  if (get("num") === "1") B.add("num");
+  if (get("rotulo") === "1") B.add("rotulo");
+  if (get("nome") === "1") B.add("nome");
+  if (get("fundo") === "1") B.add("fundo");
+  if (get("offline") === "esconder") B.add("esconder");
+  var demo = get("demo") === "1";
+
+  /* o ícone de cada necessidade: o mesmo desenho que aparece ao lado do mascote */
+  var O = window.Mascote && window.Mascote.objetos;
+  function icone(cv, nome) {
+    cv.width = 7; cv.height = 7;
+    var s = O && O.sprites[nome]; if (!s) return;
+    var c = cv.getContext("2d"), im = c.createImageData(7, 7);
+    for (var r = 0; r < s.h && r < 7; r++) for (var x = 0; x < s.w && x < 7; x++) {
+      var p = s.pal[s.rows[r].charAt(x)]; if (!p) continue;
+      var i = (r * 7 + x) * 4; im.data[i] = p[0]; im.data[i + 1] = p[1]; im.data[i + 2] = p[2]; im.data[i + 3] = p[3];
+    }
+    c.putImageData(im, 0, 0);
+  }
+  var lista = document.getElementById("lista"), titulo = document.getElementById("titulo"), linhas = {};
+  function cria(n) {
+    var d = document.createElement("div"); d.className = "b"; d.dataset.n = n;
+    d.innerHTML = '<canvas></canvas><span class="rot"></span><div class="tr"><div class="en"></div></div><span class="n"></span>';
+    icone(d.firstChild, n === "brasa" ? "icoBrasa" : O ? O.icone[n] : "");
+    d.querySelector(".rot").textContent = ROTULO[n];
+    if (n === "brasa") d.classList.add("brasa");
+    lista.appendChild(d);
+    return (linhas[n] = { el: d, en: d.querySelector(".en"), num: d.querySelector(".n"), v: -1, e: -1 });
+  }
+  quais.forEach(cria);
+  var brasa = todas ? cria("brasa") : null; if (brasa) brasa.el.style.display = "none";
+
+  function estagio(v) { return v < 10 ? 3 : v < 25 ? 2 : v < 50 ? 1 : 0; }
+  function poe(L, v, e) {
+    v = Math.max(0, Math.min(100, Math.round(v)));
+    if (v === L.v && e === L.e) return;
+    if (L.v >= 0 && v - L.v >= 8) { L.el.classList.remove("subiu"); void L.el.offsetWidth; L.el.classList.add("subiu"); }    // alguém cuidou: um brilho rápido
+    L.v = v; L.e = e;
+    L.en.style.width = v + "%"; L.num.textContent = v + "%";
+    L.el.className = "b" + (L.el.classList.contains("brasa") ? " brasa" : "") + (L.el.classList.contains("subiu") ? " subiu" : "") + (e ? " e" + e : "");
+  }
+  var nomeAtual = "";
+  function pinta(d) {
+    var vivo = !!d && Date.now() - (d.t || 0) < 20000;
+    B.toggle("offline", !vivo); B.toggle("morto", !!(d && d.morto)); B.toggle("sumido", !!(d && d.sumido && vivo));
+    if (!d) return;
+    if (d.nome && d.nome !== nomeAtual) { nomeAtual = d.nome; titulo.textContent = d.nome; }
+    quais.forEach(function (n) { poe(linhas[n], (d.v || {})[n] || 0, d.morto ? 0 : d.est && d.est[n] != null ? d.est[n] : estagio((d.v || {})[n] || 0)); });
+    if (brasa) {                                   // morto: no lugar das quatro, a barra da brasa (quanto falta para ele renascer)
+      brasa.el.style.display = d.morto ? "" : "none";
+      quais.forEach(function (n) { linhas[n].el.style.display = d.morto ? "none" : ""; });
+      if (d.morto) poe(brasa, d.brasa || 0, 0);
+    }
+  }
+  function ler() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+  if (demo) {
+    var t0 = Date.now();
+    setInterval(function () {
+      var s = (Date.now() - t0) / 1000, v = {};
+      NEEDS.forEach(function (n, i) { v[n] = 52 + 48 * Math.sin(s / (5 + i * 1.7) + i * 2); });
+      pinta({ t: Date.now(), nome: get("mascote") || "Bolota", v: v });
+    }, 700);
+  } else {
+    pinta(ler());
+    setInterval(function () { pinta(ler()); }, 1000);
+    window.addEventListener("storage", function (ev) { if (ev.key === KEY) pinta(ler()); });
+  }
+  window.__barras = { chave: KEY, quais: quais, ler: ler };
+})();
+</script>
+</body>
+</html>

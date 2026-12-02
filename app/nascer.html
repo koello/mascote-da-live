@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adote seu mascote</title>
+<style>
+  @font-face { font-family: "Pixelify Sans"; font-weight: 400; src: url("assets/fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Pixelify Sans"; font-weight: 600; src: url("assets/fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Pixelify Sans"; font-weight: 700; src: url("assets/fonts/pixelify-sans-latin-700-normal.woff2") format("woff2"); }
+  :root {
+    --bg: #120d22; --panel: #1d1636; --panel2: #261d47; --line: #3d3170; --ink: #ece6ff;
+    --mute: #9a90c4; --accent: #9146ff; --accent2: #5fd4a8; --warn: #ffcf3f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 "Pixelify Sans", monospace; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 34px; margin: 0 0 4px; letter-spacing: .5px; }
+  .lead { color: var(--mute); margin: 0 0 22px; max-width: 640px; }
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .box { background: var(--panel); border: 3px solid var(--line); padding: 16px; position: relative; }
+  .box h2 { font-size: 18px; margin: 0 0 12px; color: var(--accent2); }
+
+  /* palco do ovo */
+  .stage { position: relative; background:
+      radial-gradient(420px 220px at 50% 30%, rgba(145,70,255,.28), transparent 70%),
+      linear-gradient(180deg, #1f1840, #140f29); border: 3px solid var(--line); height: 420px; overflow: hidden; }
+  .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
+      background: repeating-linear-gradient(90deg, #2a2150 0 16px, #241c46 16px 32px); border-top: 3px solid var(--line); }
+  #cv { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: 448px; height: 448px;
+      image-rendering: pixelated; z-index: 1; }
+  #placa { position: absolute; display: none; z-index: 2; flex-direction: column; align-items: center; justify-content: center;
+      color: #3a2418; text-align: center; line-height: 1.05; pointer-events: none; }
+  #placa .t1 { font-weight: 700; font-size: 18px; white-space: nowrap; }
+  #placa .t2 { font-weight: 600; font-size: 14px; color: #8a4b22; white-space: nowrap; }
+  .hint { position: absolute; top: 12px; left: 0; right: 0; text-align: center; color: var(--mute); z-index: 2; font-size: 15px; }
+
+  label { display: block; font-weight: 600; margin: 12px 0 6px; }
+  label small { color: var(--mute); font-weight: 400; }
+  input[type=text] { width: 100%; font: 600 17px "Pixelify Sans", monospace; color: var(--ink); background: var(--panel2);
+      border: 3px solid var(--line); padding: 8px 10px; outline: none; }
+  input[type=text]:focus { border-color: var(--accent); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sw { width: 32px; height: 32px; border: 3px solid var(--line); cursor: pointer; padding: 0; }
+  .sw.on { border-color: #fff; }
+  input[type=color] { width: 44px; height: 34px; border: 3px solid var(--line); background: var(--panel2); padding: 0; cursor: pointer; }
+  .opt { font: 600 14px "Pixelify Sans", monospace; color: var(--ink); background: var(--panel2); border: 3px solid var(--line);
+      padding: 6px 10px; cursor: pointer; }
+  .opt.on { border-color: var(--accent); background: #3a2470; }
+  .opt.vis { padding: 2px 4px 4px; display: inline-flex; flex-direction: column; align-items: center; gap: 0; font-size: 12px; }
+  .opt.vis canvas { width: 78px; height: 108px; image-rendering: pixelated; display: block; }
+  .btn { font: 700 18px "Pixelify Sans", monospace; color: #fff; background: var(--accent); border: 0; padding: 12px 18px;
+      cursor: pointer; box-shadow: 0 4px 0 #4f22a3; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #4f22a3; }
+  .btn.ghost { background: var(--panel2); box-shadow: 0 4px 0 #120d22; border: 3px solid var(--line); font-size: 15px; padding: 8px 12px; }
+  .code { color: var(--warn); }
+
+  #resultado { display: none; margin-top: 18px; }
+  #resultado.show { display: block; }
+  .url { width: 100%; font: 500 13px ui-monospace, monospace; color: #dcd4ff; background: #0d0a1a; border: 3px solid var(--line);
+      padding: 10px; word-break: break-all; min-height: 64px; }
+  ol { padding-left: 22px; margin: 8px 0 0; }
+  ol li { margin: 4px 0; }
+  .note { color: var(--mute); font-size: 14px; }
+
+  .vias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+  @media (max-width: 900px) { .vias { grid-template-columns: 1fr; } }
+  .via { background: var(--panel2); border: 3px solid var(--line); padding: 12px; }
+  .via h3 { margin: 0 0 6px; font-size: 16px; color: var(--warn); }
+  .via p { margin: 6px 0; font-size: 14px; color: var(--mute); }
+  .via input[type=text], .via input[type=password] { width: 100%; font: 600 15px "Pixelify Sans", monospace; color: var(--ink); background: #0d0a1a; border: 3px solid var(--line); padding: 6px 8px; outline: none; }
+  .via label { margin: 8px 0 4px; font-size: 14px; }
+  .arrasta { display: block; text-align: center; font: 700 17px "Pixelify Sans", monospace; color: #fff; background: #2f7d62; border: 3px dashed #7ff0c8; padding: 16px 10px; cursor: grab; text-decoration: none; user-select: none; }
+  .arrasta:active { cursor: grabbing; }
+  #obsStatus { min-height: 20px; font-size: 14px; margin-top: 8px; }
+  #obsStatus.ok { color: var(--accent2); } #obsStatus.erro { color: #ff8f8f; }
+  .formas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  @media (max-width: 820px) { .formas { grid-template-columns: repeat(3, 1fr); } }
+  .forma { background: var(--panel2); border: 3px solid var(--line); text-align: center; padding: 4px 4px 8px; }
+  .forma .pv { position: relative; width: 100%; aspect-ratio: 1.1; overflow: hidden; }
+  .forma canvas { position: absolute; width: 175%; left: -37.5%; bottom: -8%; image-rendering: pixelated; display: block; }
+  .forma b { display: block; font-size: 15px; }
+  .forma span { display: block; font-size: 12px; color: var(--mute); line-height: 1.25; min-height: 30px; }
+  .forma.base { border-color: var(--accent2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Adote seu mascote 🥚</h1>
+  <p class="lead">Ele nasce <b>neutro</b>. O jeito que o seu chat convive com ele, rindo, dando carinho, hypando, doando ou fazendo ele trabalhar demais, decide no que ele vai evoluir.</p>
+
+  <div class="grid">
+    <div>
+      <div class="stage" id="stage">
+        <div class="hint" id="hint">dê um nome a ele (é por ele que o chat e a sua voz chamam), escolha a cor e aperte "Chocar"</div>
+        <canvas id="cv"></canvas>
+        <div id="placa"><span class="t1"></span><span class="t2"></span></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>1. Quem é ele</h2>
+      <label>Canal da Twitch <small>(onde ele vai morar)</small></label>
+      <input type="text" id="canal" placeholder="seucanal" autocomplete="off" spellcheck="false">
+
+      <label>Nome do mascote <small>(só seu: o chat e você chamam ele por esse nome)</small></label>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="nome" maxlength="16" value="" placeholder="ex.: Pipoca" autocomplete="off" style="flex:1;min-width:0"><button class="btn ghost" id="sugerir" type="button">🎲 sugerir</button></div>
+      <div class="note" id="nomeAviso" style="color:#ffcf3f;min-height:0"></div>
+      <div class="note" id="nomeVoz" style="min-height:0"></div>
+      <div id="apelidoBox" hidden>
+        <label>Apelido de voz <small>(opcional: só para comandos falados)</small></label>
+        <input type="text" id="apelido" maxlength="16" placeholder="uma palavra comum, ex.: pipoca" autocomplete="off">
+        <div class="note" id="apelidoAviso" style="color:#ffcf3f;min-height:0"></div>
+      </div>
+
+      <label>Cor <small>(combine com o layout do canal)</small></label>
+      <div class="row" id="cores"></div>
+
+      <label>Visual <small>(roupa, cabelo e atitude; dá para trocar depois no painel)</small></label>
+      <div class="row" id="visual"></div>
+
+      <label>Forma <small>(sorteio leve: cada canal ganha um indivíduo)</small></label>
+      <div class="row">
+        <button class="btn ghost" id="sortear">🎲 sortear outra forma</button>
+        <span class="note">código: <span class="code" id="codigo">—</span></span>
+      </div>
+
+      <label>Onde ele fica na tela</label>
+      <div class="row" id="posicoes"></div>
+
+      <label>Tamanho do pixel <small>(4 é bom para 1080p, 3 para 720p)</small></label>
+      <div class="row" id="escalas"></div>
+
+      <label>Conexão com a Twitch <small>(oficial: seguidores, pontos do canal, Power-ups, Hype Train, enquetes...)</small></label>
+      <div class="row" id="oficial"></div>
+      <div class="row" id="falarNoChat" style="margin-top:6px"></div>
+
+      <label>Jeito dele <small>(dá para mudar depois no link)</small></label>
+      <div class="row" id="som"></div>
+      <div class="row" id="passeio" style="margin-top:6px"></div>
+
+      <label>Tipo de live <small>(muda o quanto ele fala; mod troca ao vivo com <b>!modo filme</b>, <b>!modo jogo</b>...)</small></label>
+      <div class="row" id="modo"></div>
+
+      <div style="margin-top:18px"><button class="btn" id="chocar">🥚 Chocar meu mascote</button></div>
+    </div>
+  </div>
+
+  <div class="box" id="resultado">
+    <h2>2. Coloque no OBS <small style="color:var(--mute);font-weight:400">(escolha um dos três jeitos)</small></h2>
+    <div class="vias">
+      <div class="via">
+        <h3>A. Instalar sozinho</h3>
+        <p>O OBS tem um controle remoto embutido. Ligue uma vez em <b>Ferramentas → Configurações do servidor WebSocket → Ativar</b> e copie a senha em "Mostrar informações de conexão".</p>
+        <label>Senha do servidor WebSocket do OBS</label>
+        <input type="password" id="obsSenha" autocomplete="off" placeholder="(em branco se estiver sem senha)">
+        <label><input type="checkbox" id="obsTodas" checked> colocar em todas as cenas</label>
+        <div style="margin-top:8px"><button class="btn ghost" id="obsInstalar">⚙️ instalar no meu OBS</button></div>
+        <div id="obsStatus"></div>
+        <p>A conversa é só entre esta página e o OBS deste computador. A senha não sai daqui.</p>
+      </div>
+      <div class="via">
+        <h3>B. Arrastar</h3>
+        <p>Com o OBS aberto, arraste o botão verde para dentro da janela do OBS. A fonte nasce com o nome e o tamanho certos.</p>
+        <a class="arrasta" id="arrastar" draggable="true">🖱️ arraste para o OBS</a>
+        <p>Não funciona se o OBS estiver aberto "como administrador".</p>
+      </div>
+      <div class="via">
+        <h3>C. Colar o link</h3>
+        <p>Funciona em qualquer programa que tenha fonte de navegador (OBS, Streamlabs, Meld).</p>
+        <div class="row"><button class="btn ghost" id="copiar">📋 copiar link</button></div>
+        <ol id="passos"></ol>
+      </div>
+    </div>
+    <div class="url" id="url" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:10px">
+      <a class="btn ghost" id="previa" target="_blank" rel="noopener" style="text-decoration:none">🧪 abrir prévia com botões de teste</a>
+      <a class="btn ghost" id="painelLink" target="_blank" rel="noopener" style="text-decoration:none">🎛️ abrir o painel do streamer</a>
+    </div>
+    <p class="note" id="painelNota"></p>
+    <p class="note" id="barrasNota"></p>
+    <p class="note">Dica: deixe a fonte do tamanho da tela inteira (1920×1080). O fundo é transparente, e assim ele tem espaço para correr até o canto quando levar um susto.</p>
+  </div>
+
+  <div class="box" style="margin-top:18px">
+    <h2>3. No que ele pode virar</h2>
+    <div class="formas" id="formas"></div>
+    <p class="note" style="margin:10px 0 0">Ele evolui ao vivo depois de algumas lives de convivência, com direito a clarão e plaquinha "EVOLUIU!". Mods podem adiantar com <b>!evoluir</b>.</p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="core/dinamica.js"></script>
+<script src="core/obs-instalar.js"></script>
+<script src="core/escuta.js"></script>
+<script src="core/nome-mascote.js"></script>
+<script src="pet/renderer.js"></script>
+<script src="pet/species-gosma.js"></script>
+<script src="pet/humanoid.js"></script>
+<script src="pet/especie-humanoide.js"></script>
+<script src="pet/humanoid-renderer.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.Mascote, S = 4;
+  var espParam = new URLSearchParams(location.search).get("especie");
+  var sp = M.species[espParam || "humanoide"] || M.species.humanoide;
+  function traitsFor(s) { return sp.makeTraits ? sp.makeTraits(s) : M.makeTraits(sp, s); }
+  function renderer(c, pal, tr) { return sp.createRenderer ? sp.createRenderer(c, pal, tr) : M.createRenderer(c, sp, pal, tr); }
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- estado (lembra o que a pessoa escolheu, se o navegador deixar) ---------- */
+  var st = { canal: "", nome: "", chamada: "", cor: sp.corPadrao, forma: "", pos: "br", escala: 4, som: "g", passeio: "1", modo: "auto", visual: "classico" };
+  try { var saved = JSON.parse(localStorage.getItem("mascote:adocao") || "null"); if (saved) for (var k in saved) st[k] = saved[k]; } catch (e) {}
+  function persist() { try { localStorage.setItem("mascote:adocao", JSON.stringify(st)); } catch (e) {} }
+  function seed() { return st.forma || st.canal || ""; }
+
+  /* ---------- controles ---------- */
+  $("canal").value = st.canal; $("nome").value = st.nome;
+  var CORES = [sp.corPadrao, "#9146ff", "#5fd4a8", "#ff5fa2", "#ff8c3a", "#3aa0ff", "#f2d23c", "#e04848", "#2b2b33", "#f4f4f4"];
+  var cores = $("cores");
+  CORES.forEach(function (c) {
+    var b = document.createElement("button"); b.className = "sw"; b.style.background = c; b.title = c; b.dataset.c = c;
+    b.onclick = function () { st.cor = c; picker.value = c; refresh(); };
+    cores.appendChild(b);
+  });
+  var picker = document.createElement("input"); picker.type = "color"; picker.value = st.cor;
+  picker.oninput = function () { st.cor = picker.value; refresh(); };
+  cores.appendChild(picker);
+
+  function opts(el, list, key) {
+    list.forEach(function (o) {
+      var b = document.createElement("button"); b.className = "opt"; b.textContent = o[1]; b.dataset.v = o[0];
+      b.onclick = function () { st[key] = o[0]; refresh(); };
+      el.appendChild(b);
+    });
+  }
+  opts($("posicoes"), [["bl", "↙ baixo esq."], ["bc", "↓ baixo meio"], ["br", "↘ baixo dir."], ["tl", "↖ topo esq."], ["tr", "↗ topo dir."]], "pos");
+  opts($("escalas"), [[3, "3"], [4, "4"], [5, "5"], [6, "6"]], "escala");
+  /* visuais: cada botão é uma miniatura do mascote com aquela roupa, na cor escolhida */
+  var visTmp = document.createElement("canvas"), visH = M.createHumanoid ? M.createHumanoid(visTmp) : null;
+  (M.humanoidLookOrder || []).forEach(function (k) {
+    var b = document.createElement("button"); b.className = "opt vis"; b.dataset.v = k;
+    var c = document.createElement("canvas"); c.width = 52; c.height = 72; b.appendChild(c);
+    b.appendChild(document.createTextNode(M.humanoidLooks[k].nome)); b.title = M.humanoidLooks[k].descricao;
+    b.onclick = function () { st.visual = k; refresh(); };
+    $("visual").appendChild(b);
+  });
+  function drawVisuais() {
+    if (!visH) return;
+    var tr = traitsFor(seed());
+    Array.prototype.forEach.call($("visual").children, function (b) {
+      var spec = M.aplicarVisual(sp.forms.neutro, b.dataset.v), ch = {}, k;
+      for (k in spec) ch[k] = spec[k];
+      ch.skin = st.cor; ch.ears = tr.ears; ch.horns = tr.horns;
+      visH.draw(ch, 0, {});
+      var g = b.firstChild.getContext("2d"); g.clearRect(0, 0, 52, 72); g.drawImage(visTmp, -30, -36);
+      b.classList.toggle("on", b.dataset.v === st.visual);
+    });
+  }
+  opts($("som"), [["g", "🔔 som só em evento grande"], ["0", "🔇 mudo"], ["tudo", "🔊 vozinha e todos os efeitos"]], "som");
+  opts($("modo"), [["auto", "✨ automático"], ["jogo", "🎮 jogo"], ["conversa", "💬 conversa"], ["filme", "🎬 filme / react"], ["irl", "🚶 IRL"]], "modo");
+  opts($("passeio"), [["1", "🚶 passeia pela tela"], ["0", "📍 fica no canto"]], "passeio");
+  var temOficial = !!((window.MASCOTE_CONFIG || {}).twitch || {}).clientId;
+  st.oficial = temOficial ? "1" : "0";
+  if (temOficial) opts($("oficial"), [["1", "conectar (recomendado)"], ["0", "só ler o chat"]], "oficial");
+  st.falarNoChat = st.falarNoChat || "0";
+  if (temOficial) opts($("falarNoChat"), [["0", "🙊 não escreve no chat"], ["1", "💬 pode escrever no chat (responde \"fome\" e \"geral\" com as porcentagens)"]], "falarNoChat");
+  else $("oficial").innerHTML = "<small style='color:#9a90c4'>em breve. Por enquanto ele lê o chat sem login (bits, subs e raids já aparecem).</small>";
+
+  $("canal").oninput = function () { st.canal = this.value.toLowerCase().replace(/[^a-z0-9_]/g, ""); this.value = st.canal; refresh(); };
+  /* sem nome pronto: cada streamer escolhe o seu antes de chocar (core/nome-mascote.js). Também confere se dá para chamar por voz. */
+  var mexeuNome = false;
+  function avisoNome() {
+    var av = M.avaliarNome(st.nome, M.palavrasVoz ? M.temPalavraVoz : null), v = av.voz;
+    $("nomeAviso").textContent = st.nome || mexeuNome ? av.aviso : "";
+    $("chocar").disabled = !av.ok;
+    $("chocar").title = av.ok ? "" : av.aviso;
+    if (!av.ok || !v) $("nomeVoz").textContent = "";
+    else if (v.ok) $("nomeVoz").textContent = "🎙️ por voz também: \u201c" + v.chamada + ", fica quieto\u201d";
+    else $("nomeVoz").textContent = "🎙️ O chat chama ele normalmente. Só o reconhecedor de voz não conhece \u201c" + st.nome + "\u201d: se for usar comandos falados, dê um apelido de voz.";
+    $("apelidoBox").hidden = !(st.chamada || (v && !v.ok));
+    var a = st.chamada, r = a && M.palavrasVoz ? M.nomeNaVoz(a, M.temPalavraVoz) : null;
+    $("apelidoAviso").textContent = r && !(r.ok && r.chamada.split(" ").length <= 2) ? "O reconhecedor não conhece \u201c" + a + "\u201d. Tente uma palavra comum (pipoca, bolinha, pirata)." : "";
+    return av;
+  }
+  function vozDepois() { M.carregarPalavrasVoz("voz/palavras-pt.js").then(avisoNome); }
+  $("nome").oninput = function () { st.nome = M.limpaNomeMascote(this.value); mexeuNome = true; avisoNome(); vozDepois(); refresh(); };
+  $("sugerir").onclick = function () { st.nome = M.sugerirNome(Math.random, st.nome); $("nome").value = st.nome; mexeuNome = true; avisoNome(); vozDepois(); refresh(); };
+  $("apelido").oninput = function () { st.chamada = this.value.trim().toLowerCase().slice(0, 16); avisoNome(); if ($("resultado").classList.contains("show")) reveal(); };
+  $("apelido").value = st.chamada || "";
+  avisoNome(); if (st.nome) vozDepois();
+  $("sortear").onclick = function () { st.forma = M.randomSeed(); refresh(); bounce(); };
+
+  /* ---------- palco: ovo -> nascimento -> parado ---------- */
+  var cv = $("cv");
+  var R = renderer(cv, M.makePalette(st.cor), traitsFor(seed()));
+  R.setForm(sp.forms.neutro.face, sp.forms.neutro);
+  var phase = "egg", t0 = 0, bounceAt = -1e9;
+  function bounce() { bounceAt = performance.now(); }
+
+  var placa = $("placa");
+  function showSign(L, title, sub) {
+    if (!L.sign) { placa.style.display = "none"; return; }
+    var cvr = cv.getBoundingClientRect(), str = $("stage").getBoundingClientRect();
+    placa.style.display = "flex";
+    placa.style.left = (cvr.left - str.left + (L.sign.x + 3) * S) + "px";
+    placa.style.top = (cvr.top - str.top + (L.sign.y + 3) * S) + "px";
+    placa.style.width = (L.sign.w - 6) * S + "px";
+    placa.style.height = (L.sign.h - 6) * S + "px";
+    placa.querySelector(".t1").textContent = title;
+    placa.querySelector(".t2").textContent = sub;
+  }
+  var mctx = document.createElement("canvas").getContext("2d");
+  function signW(title, sub) {
+    mctx.font = '700 18px "Pixelify Sans", monospace';
+    var a = mctx.measureText(title).width;
+    mctx.font = '600 14px "Pixelify Sans", monospace';
+    var b = mctx.measureText(sub).width;
+    return Math.max(40, Math.min(106, Math.ceil(Math.max(a, b) / S) + 10));
+  }
+
+  function frame(now) {
+    var t = now - t0;
+    if (phase === "egg") {
+      var wob = (Math.floor(now / 2200) % 3 === 0 && now % 2200 < 500) ? ((Math.floor(now / 90) % 2) ? 1 : -1) : 0;
+      R.drawEgg({ crack: 0, wobble: wob }, now);
+      placa.style.display = "none";
+    } else if (phase === "hatch") {
+      var crack = t < 700 ? 0 : t < 1500 ? 1 : t < 2300 ? 2 : 3;
+      var amp = t < 700 ? 1 : t < 2300 ? 1 : 2;
+      var per = t < 1500 ? 110 : t < 2300 ? 80 : 50;
+      R.drawEgg({ crack: crack, wobble: (Math.floor(t / per) % 2 ? amp : -amp) }, now);
+      if (t >= 2800) {
+        phase = "born"; t0 = now;
+        R.fx.spawn("shell", 22, 56, 82, { spread: 20, power: 110 });
+        R.fx.spawn("sparkle", 6, 56, 70, { spread: 50 });
+        R.fx.spawn("confetti", 24, 56, 60, { spread: 30, power: 100 });
+      }
+    } else {
+      var q = { x: 0, y: 0, sx: 1, sy: 1, eyes: "open", mouth: "smile", arms: "down", look: 0 };
+      if (phase === "born") {
+        if (t < 260) { q.sx = 1.2; q.sy = 0.8; q.eyes = "wide"; q.mouth = "o"; }
+        else if (t < 3600) {
+          q.arms = "sign"; q.sign = { w: signW(st.nome + "!", "nasceu!"), pop: t < 330 };
+          q.eyes = (Math.floor(t / 700) % 3 === 2) ? "open" : "happy"; q.mouth = "open";
+          q.y = (Math.floor(t / 280) % 2) ? -1 : 0;
+        } else { phase = "idle"; reveal(); }
+      } else {
+        q.y = (Math.floor(now / 620) % 2) ? -1 : 0;
+        if (now % 3700 < 130) q.eyes = "blink";
+        q.look = [0, -1, 0, 1][Math.floor(now / 2600) % 4];
+        var bt = now - bounceAt;
+        if (bt < 380) { q.y = -Math.round(Math.sin(bt / 380 * Math.PI) * 6); q.eyes = "wide"; }
+      }
+      var L = R.draw(q, now);
+      if (q.sign) showSign(L, st.nome + "!", "nasceu!"); else placa.style.display = "none";
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  $("chocar").onclick = function () {
+    if (!avisoNome().ok) { mexeuNome = true; avisoNome(); $("nome").focus(); return; }
+    persist();
+    if (phase === "idle" || phase === "born") { refresh(); reveal(); return; }
+    phase = "hatch"; t0 = performance.now();
+    $("hint").textContent = "...";
+  };
+
+  /* ---------- formas possíveis (na cor e forma escolhidas) ---------- */
+  var formas = $("formas"), formCanvases = [];
+  ["neutro", "zoeiro", "carinhoso", "gamer", "magnata", "ranzinza"].forEach(function (k) {
+    var f = sp.forms[k];
+    var d = document.createElement("div"); d.className = "forma" + (k === "neutro" ? " base" : "");
+    var pv = document.createElement("div"); pv.className = "pv"; d.appendChild(pv);
+    var c = document.createElement("canvas"); pv.appendChild(c);
+    var b = document.createElement("b"); b.textContent = f.nome; d.appendChild(b);
+    var s = document.createElement("span"); s.textContent = k === "neutro" ? "como ele nasce" : ((M.species.gosma.forms[k] || {}).descricao || f.descricao); d.appendChild(s);
+    formas.appendChild(d);
+    formCanvases.push({ k: k, c: c });
+  });
+  function drawForms() {
+    var pal = M.makePalette(st.cor), tr = traitsFor(seed());
+    formCanvases.forEach(function (fc) {
+      var r = renderer(fc.c, pal, tr);
+      if (r.setLook) r.setLook(st.visual || "classico");
+      r.setForm(sp.forms[fc.k].face, sp.forms[fc.k]);
+      var pose = { x: 0, y: 0, sx: 1, sy: 1, eyes: "open", mouth: "smile", arms: "down" };
+      if (fc.k === "ranzinza") pose.arms = "coffee";
+      if (fc.k === "carinhoso") { pose.arms = "cheek"; pose.cheeks = true; }
+      if (fc.k === "gamer") { pose.arms = "flex"; }
+      if (fc.k === "zoeiro") { pose.arms = "wave"; }
+      r.draw(pose, 300);
+    });
+  }
+
+  /* ---------- link para o OBS ---------- */
+  function link() {
+    var base = location.href.split("#")[0].split("?")[0].replace(/nascer\.html$/, "index.html");
+    if (!/index\.html$/.test(base)) base = base.replace(/\/?$/, "/index.html");
+    var p = new URLSearchParams();
+    if (st.canal) p.set("canal", st.canal);
+    p.set("nome", st.nome);
+    if (sp.id !== "humanoide") p.set("especie", sp.id);
+    p.set("cor", st.cor.replace("#", ""));
+    if (st.visual && st.visual !== "classico") p.set("visual", st.visual);
+    p.set("forma", seed() || "0");
+    p.set("pos", st.pos);
+    p.set("escala", String(st.escala));
+    if (st.oficial === "1") p.set("conectar", "1");
+    if (st.oficial === "1" && st.falarNoChat === "1") p.set("falarNoChat", "1");
+    if (st.som === "0" || st.som === "tudo") p.set("som", st.som);
+    if (st.modo !== "auto") p.set("modo", st.modo);
+    if (st.passeio === "0") p.set("passeio", "0");
+    return base + "?" + p.toString();
+  }
+  function reveal() {
+    var url = link();
+    $("url").textContent = url;
+    $("previa").href = url.replace("canal=" + st.canal + "&", "") + "&teste=1";
+    var local = location.protocol === "file:";
+    $("passos").innerHTML =
+      "<li><b>Fontes → + → Navegador</b>.</li>" +
+      (local ? "<li><b>Desmarque</b> \"Arquivo local\" e cole o link acima no campo <b>URL</b>.</li>"
+             : "<li>Cole o link acima no campo <b>URL</b>.</li>") +
+      "<li>Largura <b>1920</b>, altura <b>1080</b>. Pronto, o fundo já é transparente.</li>" +
+      "<li>Deixe <b>desmarcado</b> \"Atualizar o navegador quando a cena se tornar ativa\" (senão ele recomeça a cada troca de cena). " +
+        "Para ele aparecer em todas as cenas, use <b>Adicionar existente</b> nas outras.</li>" +
+      (st.som === "0" ? "" : "<li>Som: " + (st.som === "tudo" ? "ele fala com vozinha e faz todos os efeitos." : "ele só faz som em evento grande (sub, raid, bits altos) e nunca em filme.") +
+        " Para ter o volume dele no mixer, marque <b>Controlar áudio via OBS</b> na fonte.</li>") +
+      (st.oficial === "1" ? "<li>Na primeira vez aparece um <b>código</b> no canto do OBS: abra <b>twitch.tv/activate</b> com a conta do canal e digite. " +
+        "Faça isso <b>antes de entrar ao vivo</b>; depois ele lembra sozinho.</li>" : "") +
+      (st.canal ? "" : "<li style='color:#ffcf3f'>Falta o <b>canal</b> lá em cima, senão ele não escuta o chat.</li>");
+    // B: arrastar para o OBS (o OBS lê layer-name / layer-width / layer-height do link)
+    var nomeFonte = "Mascote " + st.nome;
+    $("arrastar").href = M.linkDeArrastar(url, nomeFonte, 1920, 1080);
+    // painel do streamer (ajustes ao vivo)
+    var pu = url.replace(/index\.html/, "painel.html");
+    $("painelLink").href = pu;
+    $("painelNota").innerHTML = "Painel do streamer: nível de interatividade, som, humor, tipo de live e \"pedir ajuda com a meta\". Para ele ficar dentro do OBS: " +
+      "<b>Docas → Docas de navegador personalizadas</b> e cole <span class='code'>" + pu.split("?")[0] + "?canal=" + (st.canal || "seucanal") + "&amp;nome=" + encodeURIComponent(st.nome) + (st.chamada ? "&amp;chamada=" + encodeURIComponent(st.chamada) : "") + "</span>" +
+      ". Lá dentro também ficam os <b>comandos de voz</b> (\u201c" + (st.chamada || st.nome).replace(/[<>&]/g, "").toLowerCase() + ", fica quieto\u201d).";
+    // barrinhas das necessidades para o layout (outra fonte de navegador; arraste igual ao mascote)
+    var bu = url.split("?")[0].replace(/index\.html$/, "") .replace(/\/?$/, "/") + "barras.html?canal=" + encodeURIComponent(st.canal || "seucanal");
+    $("barrasNota").innerHTML = "<b>Bichinho virtual:</b> o chat cuida dele (fome, limpeza, diversão e carinho) e bits/subs também. Quer as <b>barrinhas no seu layout</b>? " +
+      "Arraste para o OBS: <a class='code' id='arrastarBarras' draggable='true' href='" + M.linkDeArrastar(bu, "Barrinhas " + st.nome, 300, 120).replace(/'/g, "%27") + "'>▮▮▮ barrinhas do " + st.nome.replace(/[<>&]/g, "") + "</a> " +
+      "ou crie uma fonte de navegador com <span class='code'>" + bu + "</span>. Uma barra só: acrescente <span class='code'>&so=fome</span> (ou limpeza, diversao, carinho).";
+    var ab = $("arrastarBarras");
+    ab.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/uri-list", this.href); e.dataTransfer.setData("text/plain", this.href); });
+    ab.addEventListener("click", function (e) { e.preventDefault(); });
+    $("resultado").classList.add("show");
+    $("hint").textContent = "";
+  }
+  $("arrastar").addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/uri-list", this.href); e.dataTransfer.setData("text/plain", this.href); });
+  $("arrastar").addEventListener("click", function (e) { e.preventDefault(); });
+  $("obsInstalar").onclick = function () {
+    var stt = $("obsStatus"); stt.className = ""; stt.textContent = "procurando o OBS…";
+    M.instalarNoObs({ url: link(), nome: "Mascote " + st.nome, senha: $("obsSenha").value, porta: parseInt(new URLSearchParams(location.search).get("obsPorta"), 10) || 4455,
+                      todasCenas: $("obsTodas").checked, avisar: function (t) { stt.textContent = t + "…"; } })
+      .then(function (r) {
+        stt.className = "ok";
+        stt.textContent = "✅ " + (r.criada ? "instalado" : "atualizado") + " no OBS " + (r.obs || "") + ": " + r.largura + "×" + r.altura + ", " +
+          (r.cenas.length > 1 ? r.cenas.length + " cenas" : "cena \"" + r.cena + "\"") + ". Pode fechar esta página.";
+      }, function (e) { stt.className = "erro"; stt.textContent = "⚠️ " + (e && e.mensagem ? e.mensagem : "não deu certo") + " Se preferir, use o jeito B ou C."; });
+  };
+  $("copiar").onclick = function () {
+    var u = link();
+    var done = function () { $("copiar").textContent = "✅ copiado!"; setTimeout(function () { $("copiar").textContent = "📋 copiar link"; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function () { selectUrl(); });
+    else selectUrl();
+  };
+  function selectUrl() {
+    var r = document.createRange(); r.selectNodeContents($("url"));
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+
+  /* ---------- atualiza tudo ---------- */
+  function refresh() {
+    R.setPalette(M.makePalette(st.cor));
+    R.setTraits(traitsFor(seed()));
+    $("codigo").textContent = seed() || "clássica";
+    Array.prototype.forEach.call(cores.querySelectorAll(".sw"), function (b) { b.classList.toggle("on", b.dataset.c.toLowerCase() === st.cor.toLowerCase()); });
+    Array.prototype.forEach.call($("posicoes").children, function (b) { b.classList.toggle("on", b.dataset.v === st.pos); });
+    Array.prototype.forEach.call($("escalas").children, function (b) { b.classList.toggle("on", String(b.dataset.v) === String(st.escala)); });
+    Array.prototype.forEach.call($("oficial").children, function (b) { if (b.dataset) b.classList.toggle("on", String(b.dataset.v) === String(st.oficial)); });
+    ["som", "passeio", "modo", "falarNoChat"].forEach(function (k) { Array.prototype.forEach.call($(k).children, function (b) { b.classList.toggle("on", String(b.dataset.v) === String(st[k])); }); });
+    drawForms();
+    drawVisuais();
+    if (R.setLook) R.setLook(st.visual || "classico");
+    if ($("resultado").classList.contains("show")) reveal();
+    persist();
+  }
+  refresh();
+})();
+</script>
+</body>
+</html>

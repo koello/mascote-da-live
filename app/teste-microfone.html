@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Teste de microfone · Mascote da Live</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font: 600 20px/1.35 system-ui, sans-serif; color: #f1f1f1; }
+  #caixa { background: rgba(14, 14, 20, 0.92); border: 2px solid #6b5bd6; border-radius: 10px; padding: 14px 18px; margin: 8px; max-width: 760px; }
+  h1 { font-size: 22px; margin: 0 0 8px; color: #c9c0ff; }
+  .l { display: flex; gap: 10px; }
+  .k { color: #9a9ab0; min-width: 220px; }
+  .ok { color: #6be3a0; } .ruim { color: #ff7b7b; } .talvez { color: #ffd166; }
+  #barra { height: 18px; background: #26263a; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  #nivel { height: 100%; width: 0; background: #6be3a0; transition: width .08s linear; }
+</style>
+</head>
+<body>
+<div id="caixa">
+  <h1>Teste de microfone: <span id="papel"></span></h1>
+  <div class="l"><span class="k">Dentro do OBS</span><span id="obs"></span></div>
+  <div class="l"><span class="k">API de mídia</span><span id="md"></span></div>
+  <div class="l"><span class="k">Microfone</span><span id="mic">pedindo…</span></div>
+  <div class="l"><span class="k">Nível (pico)</span><span id="num">-</span></div>
+  <div id="barra"><div id="nivel"></div></div>
+  <div class="l"><span class="k">Reconhecimento do navegador</span><span id="sr"></span></div>
+  <div class="l"><span class="k">Conversa fonte ↔ painel</span><span id="ponte">esperando o outro lado…</span></div>
+  <div class="l"><span class="k">Evento do OBS (WebSocket)</span><span id="ev">nenhum ainda</span></div>
+  <div class="l"><span class="k">Baixar arquivo da pasta</span><span id="fx">testando…</span></div>
+  <div class="l"><span class="k">Endereço</span><span id="end" style="font-size:13px"></span></div>
+</div>
+<script>
+(function () {
+  /* Mede só o NÍVEL do som (nada é gravado nem enviado). Serve para saber se o microfone abre
+     dentro do OBS (fonte de navegador e doca) antes de escolher onde o reconhecimento de voz roda. */
+  var qs = new URLSearchParams(location.search);
+  var papel = qs.get("papel") || "pagina";
+  function $(id) { return document.getElementById(id); }
+  function pinta(id, txt, cls) { var e = $(id); e.textContent = txt; e.className = cls || ""; }
+  $("papel").textContent = papel;
+
+  var obs = window.obsstudio;
+  pinta("obs", obs ? "sim (navegador do OBS " + (obs.pluginVersion || "?") + ")" : "não (navegador comum)", obs ? "ok" : "talvez");
+
+  var md = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  pinta("md", md ? "existe" : "não existe (o OBS desligou)", md ? "ok" : "ruim");
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  pinta("sr", SR ? "existe (manda o áudio para fora; não vamos usar)" : "não existe", SR ? "talvez" : "ok");
+
+  var pico = 0;
+  if (md) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false }, video: false }).then(function (st) {
+      var tr = st.getAudioTracks()[0];
+      pinta("mic", "ABRIU: " + (tr && tr.label ? tr.label : "microfone padrão"), "ok");
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      var ac = new Ctx(), an = ac.createAnalyser();
+      an.fftSize = 1024;
+      ac.createMediaStreamSource(st).connect(an);
+      var buf = new Float32Array(an.fftSize);
+      function mede() {
+        an.getFloatTimeDomainData(buf);
+        var s = 0; for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+        var rms = Math.sqrt(s / buf.length), db = rms > 0 ? 20 * Math.log10(rms) : -100;
+        var pct = Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+        pico = Math.max(pico * 0.97, pct);
+        $("nivel").style.width = pct.toFixed(0) + "%";
+        $("num").textContent = db.toFixed(0) + " dB (pico " + pico.toFixed(0) + "%)";
+        setTimeout(mede, 100);
+      }
+      if (ac.state === "suspended") ac.resume();
+      mede();
+    }).catch(function (e) {
+      pinta("mic", "NÃO ABRIU: " + (e && e.name) + (e && e.message ? " · " + e.message : ""), "ruim");
+    });
+  } else {
+    pinta("mic", "sem API de mídia", "ruim");
+  }
+
+  /* a fonte e a doca conseguem se ver? (mesma "caixinha" de armazenamento = o painel funciona como doca) */
+  var CH = "mascote:teste-ponte";
+  function anuncia() { try { localStorage.setItem(CH + ":" + papel, String(Date.now())); } catch (e) { pinta("ponte", "sem armazenamento", "ruim"); } }
+  function confere() {
+    var outros = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf(CH + ":") === 0 && k !== CH + ":" + papel) {
+          var idade = (Date.now() - Number(localStorage.getItem(k))) / 1000;
+          if (idade < 6) outros.push(k.slice(CH.length + 1));
+        }
+      }
+    } catch (e) { return; }
+    if (outros.length) pinta("ponte", "vê: " + outros.join(", "), "ok");
+    else pinta("ponte", "não vê ninguém (ainda)", "talvez");
+  }
+  anuncia(); setInterval(function () { anuncia(); confere(); }, 2000);
+  window.addEventListener("storage", function (ev) { if (ev.key && ev.key.indexOf(CH) === 0) confere(); });
+
+  /* a página consegue baixar um arquivo da própria pasta? (o modelo de voz vem assim) */
+  $("end").textContent = location.protocol + "//" + location.host + location.pathname.slice(0, 40) + "…";
+  var alvo = "voz/palavras-pt.js";
+  fetch(alvo).then(function (r) { return r.arrayBuffer(); }).then(function (b) { pinta("fx", "fetch ok (" + b.byteLength + " bytes)", "ok"); }, function (e) {
+    var x = new XMLHttpRequest(); x.open("GET", alvo); x.responseType = "arraybuffer";
+    x.onload = function () { pinta("fx", "fetch falhou, XHR ok (" + (x.response ? x.response.byteLength : 0) + " bytes)", "talvez"); };
+    x.onerror = function () { pinta("fx", "NÃO: fetch e XHR falharam (" + (e && e.message) + ")", "ruim"); };
+    try { x.send(); } catch (e2) { pinta("fx", "NÃO: " + e2.message, "ruim"); }
+  });
+
+  /* o que o OBS manda pela WebSocket (CallVendorRequest obs-browser emit_event "mascote-voz") */
+  window.addEventListener("mascote-voz", function (ev) {
+    pinta("ev", "recebeu: " + JSON.stringify(ev.detail).slice(0, 80), "ok");
+  });
+})();
+</script>
+</body>
+</html>

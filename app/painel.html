@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do mascote</title>
+<!-- PAINEL DO STREAMER
+     Abra como doca dentro do OBS (Docas → Docas de navegador personalizadas) ou numa aba do navegador:
+       painel.html?canal=seucanal
+     Tudo o que mudar aqui chega ao mascote em até 2 segundos, sem recarregar a fonte, desde que o painel e o
+     mascote estejam no MESMO endereço e no mesmo navegador (o do OBS). Se não estiverem, o painel avisa e
+     mostra o link com os ajustes para colar na fonte. -->
+<style>
+  @font-face { font-family: "Pixelify Sans"; font-weight: 400; src: url("assets/fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Pixelify Sans"; font-weight: 600; src: url("assets/fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Pixelify Sans"; font-weight: 700; src: url("assets/fonts/pixelify-sans-latin-700-normal.woff2") format("woff2"); }
+  :root { --bg: #120d22; --panel: #1d1636; --panel2: #261d47; --line: #3d3170; --ink: #ece6ff; --mute: #9a90c4; --accent: #9146ff; --ok: #5fd4a8; --warn: #ffcf3f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.4 "Pixelify Sans", monospace; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 20px; margin: 0 0 2px; }
+  #estado { font-size: 13px; color: var(--mute); min-height: 34px; margin-bottom: 8px; }
+  #estado.ok b { color: var(--ok); } #estado.fora b { color: var(--warn); }
+  .bloco { background: var(--panel); border: 3px solid var(--line); padding: 10px; margin-bottom: 10px; }
+  .bloco h2 { font-size: 15px; margin: 0 0 8px; color: var(--ok); }
+  .bloco p { margin: 6px 0 0; font-size: 13px; color: var(--mute); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  button { font: 600 14px "Pixelify Sans", monospace; color: var(--ink); background: var(--panel2); border: 3px solid var(--line); padding: 6px 9px; cursor: pointer; }
+  button.on { border-color: var(--accent); background: #3a2470; }
+  .med { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .med .m { position: relative; display: block; background: var(--panel2); border: 3px solid var(--line); padding: 4px 6px 7px; font-size: 13px; overflow: hidden; }
+  .med .m i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--ok); }
+  .med .m.meio i { background: var(--warn); } .med .m.ruim i { background: #ff5d5d; } .med .m.ruim b { color: #ff8d8d; }
+  .lk { font-size: 12px; word-break: break-all; background: #0d0919; border: 3px solid var(--line); padding: 6px; color: var(--ok); margin-top: 6px; }
+  button.acao { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.acao.alerta { background: #b5483d; border-color: #b5483d; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=text], input[type=number] { font: 600 14px "Pixelify Sans", monospace; color: var(--ink); background: #0d0a1a; border: 3px solid var(--line); padding: 5px 7px; width: 100%; outline: none; }
+  label.ck { display: flex; gap: 8px; align-items: center; margin: 4px 0; cursor: pointer; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .nivel { font-weight: 700; color: var(--warn); }
+  #link { font: 500 12px ui-monospace, monospace; color: #dcd4ff; background: #0d0a1a; border: 3px solid var(--line); padding: 8px; word-break: break-all; margin-top: 6px; }
+  small { color: var(--mute); }
+  select { font: 600 13px "Pixelify Sans", monospace; color: var(--ink); background: #0d0a1a; border: 3px solid var(--line); padding: 5px; max-width: 200px; }
+  .nv { height: 6px; background: #0d0a1a; border: 2px solid var(--line); margin-top: 6px; } .nv i { display: block; height: 100%; width: 0; background: var(--ok); }
+  #vozEstado { font-size: 13px; margin-top: 6px; color: var(--mute); } #vozEstado.ouvindo { color: var(--ok); } #vozEstado.erro { color: #ff8d8d; }
+  #vozUltimo { font-size: 13px; margin-top: 4px; color: var(--warn); min-height: 18px; }
+  details { margin-top: 8px; font-size: 13px; color: var(--mute); } summary { cursor: pointer; color: var(--ink); }
+  code { background: #0d0a1a; padding: 1px 4px; color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎛️ Painel do mascote</h1>
+  <div id="estado">procurando o mascote…</div>
+
+  <div class="bloco">
+    <h2>Agora</h2>
+    <div class="row">
+      <button class="acao alerta" data-cmd="calar">🤐 silêncio</button>
+      <button class="acao" data-cmd="falar">🗣️ pode falar</button>
+      <button class="acao alerta" data-cmd="sumir">🙈 sumir</button>
+      <button class="acao" data-cmd="voltar">👋 voltar</button>
+    </div>
+    <p>No chat dá no mesmo: "<span id="nomeEx">Bolota</span>, fica quieto" · "<span class="nm">Bolota</span> pode falar" (você e os mods).</p>
+  </div>
+  <div class="bloco" id="blocoVoz">
+    <h2>🎙️ Comandos de voz</h2>
+    <div class="row"><button id="vozLiga" class="acao">🎙️ ouvir minha voz</button><select id="vozMic"><option value="">microfone padrão</option></select></div>
+    <div id="vozEstado">desligado</div>
+    <div class="nv"><i id="vozNivel"></i></div>
+    <div id="vozUltimo"></div>
+    <p>Fale o nome dele e o pedido: "<b class="vch">bolota</b>, fica quieto" · "<b class="vch">bolota</b> modo filme" · "<b class="vch">bolota</b> meta quinhentos reais". <a href="#" id="vozVer" style="color:var(--ok)">ver todos</a></p>
+    <div id="vozTodos" class="lk" hidden></div>
+    <div id="vozApelido" hidden>
+      <p>O reconhecedor de voz não conhece o nome "<b id="vozNomeRuim"></b>". Escolha um <b>apelido de voz</b> (uma palavra comum do português). No chat ele continua com o nome de sempre.</p>
+      <div class="row"><input type="text" id="vozApelidoTxt" placeholder="ex.: pipoca" style="width:auto;flex:1"><button id="vozApelidoOk">usar</button></div>
+      <small id="vozApelidoMsg"></small>
+    </div>
+    <p>Só o seu microfone conta, e só frases com o nome dele na frente. O reconhecimento roda neste computador: o áudio não sai daqui e nada é gravado. Na primeira vez baixa o modelo de voz (32 MB).</p>
+    <details><summary>O microfone não abre?</summary>
+      <p><b>Dentro do OBS:</b> o OBS vem com o microfone travado para páginas. Feche o OBS, clique com o botão direito no atalho dele → Propriedades → no fim de "Destino" (depois das aspas) acrescente <code>--enable-media-stream</code> → OK, e abra o OBS por esse atalho.</p>
+      <p><b>Ou numa aba do navegador</b> (Chrome, Edge ou Brave): abra este painel lá, ligue a voz e informe a senha do WebSocket do OBS (Ferramentas → Configurações do servidor WebSocket). O comando chega ao mascote pelo próprio OBS. A senha fica só neste navegador.</p>
+      <div class="row"><input type="password" id="vozSenha" placeholder="senha do WebSocket do OBS" style="width:auto;flex:1"><button id="vozSenhaOk">ligar ao OBS</button></div>
+      <small id="vozObs"></small>
+    </details>
+  </div>
+
+  <div class="bloco">
+    <h2>Quanto ele aparece: <span class="nivel" id="interacaoNome">normal</span></h2>
+    <input type="range" id="interacao" min="0" max="4" step="1">
+    <p>Da esquerda (quase mudo: só responde quando chamam e em evento grande) para a direita (tagarela). Em live longa e chat cheio ele já diminui sozinho.</p>
+  </div>
+
+  <div class="bloco">
+    <h2>Tipo de live</h2>
+    <div class="row" id="modo"></div>
+    <p>Automático segue a categoria e o título da Twitch (com a conexão oficial). Filme: ele senta, fica translúcido e não faz som.</p>
+  </div>
+
+  <div class="bloco">
+    <h2>Som</h2>
+    <div class="row" id="som"></div>
+    <label class="ck"><input type="checkbox" id="voz"> vozinha quando ele fala (um blip por letra)</label>
+    <small>volume</small><input type="range" id="volume" min="0" max="1" step="0.05">
+  </div>
+
+  <div class="bloco">
+    <h2>Humor</h2>
+    <div class="row" id="humor"></div>
+    <p>Ácido alfineta a situação (atraso, chat parado), nunca a pessoa. Leve tira as alfinetadas.</p>
+  </div>
+
+  <div class="bloco">
+    <h2>Meta: pedir ajuda ao chat</h2>
+    <div class="row" id="pedir"></div>
+    <p id="pedirExp"></p>
+    <div style="margin-top:8px"><small>Meta que ele acompanha (deixe o alvo vazio para usar só a da Twitch)</small></div>
+    <input type="text" id="metaDesc" placeholder="para quê? ex.: microfone novo" maxlength="40" style="margin-top:4px">
+    <div class="duas">
+      <input type="number" id="metaAtual" placeholder="já tem" min="0" step="any">
+      <input type="number" id="metaAlvo" placeholder="alvo" min="0" step="any">
+      <input type="text" id="metaUn" placeholder="reais" maxlength="12">
+    </div>
+    <div class="row" style="margin-top:6px"><button id="metaSalvar">salvar meta</button><button id="metaFim">encerrar meta</button></div>
+    <p>Ele só lê e lembra o chat ("faltam só R$ 50"). Não recebe nem repassa nada: a doação continua sendo pelo seu Pix, LivePix, bits ou subs.</p>
+  </div>
+
+  <div class="bloco">
+    <h2>Visual dele</h2>
+    <div class="row" id="visual"></div>
+    <p>Troca a roupa, o cabelo e a atitude na hora. A personalidade (o corpo e o jeito) continua vindo do chat.</p>
+  </div>
+
+  <div class="bloco">
+    <h2>Bichinho virtual</h2>
+    <div id="medidores" class="med"></div>
+    <label class="ck"><input type="checkbox" id="pedirCuidado"> avisa quando precisa de comida, banho, brincadeira ou carinho (desligado: só careta e pensamento)</label>
+    <label class="ck"><input type="checkbox" id="barras"> barrinhas das necessidades sempre visíveis ao lado dele</label>
+    <label class="ck"><input type="checkbox" id="doacoesCuidam"> bits e subs também cuidam dele (bits enchem o que mais falta; sub sobe tudo)</label>
+    <label class="ck"><input type="checkbox" id="statusNoChat"> "<span class="nm">Bolota</span> fome" e "<span class="nm">Bolota</span> geral" respondem também no chat (só com a conexão oficial e a permissão de escrever)</label>
+    <p>Barrinhas soltas para o seu layout (outra fonte de navegador no OBS, mesmo tamanho que você quiser):</p>
+    <div id="linkBarras" class="lk"></div>
+    <div class="row" style="margin-top:6px"><button id="copiaBarras">copiar link das barrinhas</button><button id="copiaUma">copiar só a da fome</button></div>
+    <p>Para uma barra por vez, troque <b>so=fome</b> por limpeza, diversao ou carinho. Outras opções: num=1 (mostra %), estilo=linha, tam=1 a 4, fundo=1.</p>
+  </div>
+
+  <div class="bloco">
+    <h2>Detalhes</h2>
+    <label class="ck"><input type="checkbox" id="passeio"> passeia pela tela</label>
+    <label class="ck"><input type="checkbox" id="desafios"> abre desafios sozinho (palavra embaralhada, conta, quem disse isso)</label>
+    <label class="ck"><input type="checkbox" id="consulta"> responde perguntas com a Wikipédia ("<span class="nm">Bolota</span>, quem foi Santos Dumont?"); assunto delicado ele desvia</label>
+    <label class="ck"><input type="checkbox" id="divulgar"> quando alguém pergunta "que mascote é esse?", ele diz onde pegar um (no máximo 1 vez a cada 10 min)</label>
+    <label class="ck"><input type="checkbox" id="soPeloNome"> comandos só com o nome dele na frente (não briga com outros bots)</label>
+    <div class="row" style="margin-top:8px"><button id="padrao">↺ voltar ao padrão</button></div>
+  </div>
+
+  <div class="bloco" id="blocoLink">
+    <h2>Se o mascote não obedecer daqui</h2>
+    <p>O painel só fala com o mascote quando os dois estão no mesmo endereço e no mesmo navegador (o do OBS). Se não for o caso, acrescente isto ao link da fonte:</p>
+    <div id="link"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="core/ajustes.js"></script>
+<script src="core/escuta.js"></script>
+<script src="core/obs-instalar.js"></script>
+<script src="voz/ouvido.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.Mascote, CFG = window.MASCOTE_CONFIG, qs = new URLSearchParams(location.search);
+  var canal = (qs.get("canal") || qs.get("channel") || "").toLowerCase().replace(/^[#@]/, "").trim();
+  var nome = qs.get("nome") || "o mascote";
+  var $ = function (id) { return document.getElementById(id); };
+  var aj = M.createAjustes({ cfg: CFG, key: canal || "local", link: M.ajustesDoLink(function (k) { var v = qs.get(k); return v == null || v === "" ? null : v; }) });
+  Array.prototype.forEach.call(document.querySelectorAll("#nomeEx, .nm"), function (e) { e.textContent = qs.get("nome") || "Bolota"; });
+
+  function opcoes(id, lista, campo) {
+    lista.forEach(function (o) {
+      var b = document.createElement("button"); b.textContent = o[1]; b.dataset.v = o[0];
+      b.onclick = function () { var x = {}; x[campo] = isNaN(+o[0]) || o[0] === "" ? o[0] : +o[0]; aj.set(x); pintar(); };
+      $(id).appendChild(b);
+    });
+  }
+  opcoes("modo", [["auto", "✨ automático"], ["jogo", "🎮 jogo"], ["conversa", "💬 conversa"], ["filme", "🎬 filme / react"], ["irl", "🚶 IRL"]], "modo");
+  opcoes("som", [["nenhum", "🔇 mudo"], ["grandes", "🔔 só evento grande"], ["tudo", "🔊 tudo"]], "som");
+  opcoes("humor", [["acido", "🍋 ácido"], ["leve", "🍬 leve"]], "humor");
+  opcoes("visual", [["classico", "clássico"], ["street", "🧢 street"], ["skate", "🛹 skatista"], ["rock", "🎸 rock"], ["neon", "💡 neon"], ["chefe", "🕶️ chefe"], ["cria", "⚽ cria"], ["sombra", "🌑 sombra"]], "visual");
+  opcoes("pedir", [[0, "nunca"], [1, "só na reta final"], [2, "de vez em quando"], [3, "bastante"]], "pedir");
+  var EXP = ["Ele não fala de meta. Nem comemora.", "Só quando a meta passa de 80%: um lembrete a cada 20 minutos, e avisa nos 90%.",
+             "Um lembrete a cada 40 minutos (15 na reta final) e comemora 50%, 75% e 90%. Também empurra o Hype Train.", "A cada 20 minutos (8 na reta final), e comemora cada quarto da meta. Use em live de meta."];
+
+  function pintar() {
+    var v = aj.valores();
+    $("interacao").value = v.interacao; $("interacaoNome").textContent = M.ajustesNomes[v.interacao];
+    $("volume").value = v.volume; $("voz").checked = !!v.voz;
+    ["passeio", "desafios", "pedirCuidado", "soPeloNome", "doacoesCuidam", "statusNoChat", "divulgar"].forEach(function (k) { $(k).checked = v[k] !== false; });
+    $("consulta").checked = !!v.consulta; $("barras").checked = !!v.barras;
+    [["modo", v.modo], ["som", v.som], ["humor", v.humor], ["pedir", v.pedir], ["visual", v.visual]].forEach(function (p) {
+      Array.prototype.forEach.call($(p[0]).children, function (b) { b.classList.toggle("on", String(b.dataset.v) === String(p[1])); });
+    });
+    $("pedirExp").textContent = EXP[v.pedir];
+    if (document.activeElement !== $("metaDesc") && document.activeElement !== $("metaAtual") && document.activeElement !== $("metaAlvo") && document.activeElement !== $("metaUn")) {
+      var m = v.meta || {}; $("metaDesc").value = m.desc || ""; $("metaAtual").value = m.alvo ? m.atual : ""; $("metaAlvo").value = m.alvo || ""; $("metaUn").value = m.alvo ? m.un : "";
+    }
+    var l = aj.comoLink(); $("link").textContent = l ? "&" + l : "(nada: está tudo no padrão)";
+  }
+  $("interacao").oninput = function () { aj.set({ interacao: +this.value }); pintar(); };
+  $("volume").oninput = function () { aj.set({ volume: +this.value }); };
+  $("voz").onchange = function () { aj.set({ voz: this.checked }); pintar(); };
+  ["passeio", "desafios", "pedirCuidado", "soPeloNome", "consulta", "barras", "doacoesCuidam", "statusNoChat", "divulgar"].forEach(function (k) { $(k).onchange = function () { var x = {}; x[k] = this.checked; aj.set(x); pintar(); }; });
+  $("metaSalvar").onclick = function () {
+    var alvo = parseFloat($("metaAlvo").value);
+    if (!(alvo > 0)) { $("metaAlvo").focus(); return; }
+    aj.set({ meta: { desc: $("metaDesc").value.trim(), atual: parseFloat($("metaAtual").value) || 0, alvo: alvo, un: $("metaUn").value.trim() || "reais" } });
+    this.textContent = "✅ salva"; var b = this; setTimeout(function () { b.textContent = "salvar meta"; }, 1500); pintar();
+  };
+  $("metaFim").onclick = function () { aj.set({ meta: null }); ["metaDesc", "metaAtual", "metaAlvo", "metaUn"].forEach(function (k) { $(k).value = ""; }); pintar(); };
+  $("padrao").onclick = function () { aj.limparPainel(); pintar(); };
+  Array.prototype.forEach.call(document.querySelectorAll("button[data-cmd]"), function (b) {
+    b.onclick = function () { aj.comando(b.dataset.cmd, ""); var t = b.textContent; b.textContent = "✓ enviado"; setTimeout(function () { b.textContent = t; }, 1200); };
+  });
+
+  /* as barrinhas para o layout: mesmo endereço do painel, outra página */
+  var urlBarras = location.href.replace(/[^\/]*(\?.*)?$/, "") + "barras.html?canal=" + encodeURIComponent(canal || "");
+  $("linkBarras").textContent = urlBarras;
+  function copia(b, txt) { b.onclick = function () { var t = b.textContent, fim = function () { b.textContent = "✓ copiado"; setTimeout(function () { b.textContent = t; }, 1300); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(fim, function () { window.prompt("Copie o link:", txt); }); else window.prompt("Copie o link:", txt); }; }
+  copia($("copiaBarras"), urlBarras); copia($("copiaUma"), urlBarras + "&so=fome");
+  /* como ele está agora (os mesmos números das barrinhas) */
+  var ROT = { barriga: "fome", limpeza: "limpeza", diversao: "diversão", carinho: "carinho" };
+  function medidores() {
+    var d = null; try { d = JSON.parse(localStorage.getItem("mascote:barras:" + (canal || "local")) || "null"); } catch (err) { d = null; }
+    var el = $("medidores");
+    if (!d || Date.now() - d.t > 20000) { el.innerHTML = ""; return; }
+    if (d.morto) { el.innerHTML = '<span class="m ruim">💀 falecido · brasa ' + (d.brasa | 0) + "%</span>"; return; }
+    el.innerHTML = Object.keys(ROT).map(function (n) { var v = (d.v || {})[n] | 0; return '<span class="m ' + (v < 25 ? "ruim" : v < 50 ? "meio" : "") + '">' + ROT[n] + " <b>" + v + "%</b><i style=\"width:" + v + '%"></i></span>'; }).join("");
+  }
+  medidores(); setInterval(medidores, 2000);
+
+  /* o mascote avisa que está vivo (e como está) a cada poucos segundos, pelo mesmo armazenamento */
+  function estado() {
+    var e = $("estado"), v = null;
+    try { v = JSON.parse(localStorage.getItem("mascote:vivo:" + (canal || "local")) || "null"); } catch (err) { v = null; }
+    if (v && Date.now() - v.t < 15000) {
+      e.className = "ok";
+      e.innerHTML = "<b>✅ ligado ao " + (v.nome || nome).replace(/[<>&]/g, "") + "</b> · live: " + (v.modo || "?") + (v.calado ? " · 🤐 em silêncio" : "") + (v.sumido ? " · 🙈 sumido" : "") +
+        (v.clima ? " · clima: " + v.clima : "") + (v.meta ? "<br>meta: " + v.meta : "") + (v.fala != null ? " · fala ×" + v.fala : "");
+      $("blocoLink").style.display = "none";
+    } else {
+      e.className = "fora";
+      e.innerHTML = "<b>⚠️ não achei o mascote aberto neste navegador" + (canal ? "" : " (falta ?canal= no endereço do painel)") + ".</b><br>Os ajustes ficam guardados e ele pega quando abrir.";
+      $("blocoLink").style.display = "";
+    }
+  }
+  pintar(); estado();
+  setInterval(function () { if (aj.ler()) pintar(); estado(); }, 2000);
+
+  /* ---------- COMANDOS DE VOZ (voz/ouvido.js): o painel ouve o microfone e manda o comando ao mascote ---------- */
+  var voz = (function () {
+    var C = canal || "local", KL = "mascote:voz-ligada:" + C, KA = "mascote:voz-chamada:" + C, KM = "mascote:voz-mic:" + C, KS = "mascote:obs-senha";
+    var ouvido = null, obs = null, tentouPalavras = null;
+    function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lss(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* ok */ } }
+    function nomeAtual() {
+      if (qs.get("nome")) return qs.get("nome");
+      try { var v = JSON.parse(lsg("mascote:vivo:" + C) || "null"); if (v && v.nome) return v.nome; } catch (e) { /* ok */ }
+      return "Bolota";
+    }
+    function chamada() { return (qs.get("chamada") || lsg(KA) || "").trim(); }
+    function palavras() {                                     // o vocabulário do modelo (418 KB): só quando a voz é usada
+      if (M.palavrasVoz) return Promise.resolve();
+      if (!tentouPalavras) tentouPalavras = new Promise(function (ok) { var s = document.createElement("script"); s.src = "voz/palavras-pt.js"; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+      return tentouPalavras;
+    }
+    function pintaChamada(c) { Array.prototype.forEach.call(document.querySelectorAll(".vch"), function (e) { e.textContent = c; }); }
+    function mostra(st) {
+      var e = $("vozEstado"); e.textContent = st.msg || st.estado; e.className = st.estado;
+      $("vozLiga").textContent = st.estado === "ouvindo" || st.estado === "carregando" ? "⏹️ parar de ouvir" : "🎙️ ouvir minha voz";
+      $("vozLiga").classList.toggle("alerta", st.estado === "ouvindo");
+    }
+    function micros() {
+      if (!ouvido) return;
+      ouvido.microfones().then(function (l) {
+        var sel = $("vozMic"), atual = lsg(KM) || "";
+        sel.innerHTML = '<option value="">microfone padrão</option>' + l.map(function (d, i) { return '<option value="' + d.deviceId + '">' + (d.label || "microfone " + (i + 1)).replace(/[<>&"]/g, "") + "</option>"; }).join("");
+        sel.value = atual;
+      });
+    }
+    function ligar() {
+      return palavras().then(function () {
+        var nome = nomeAtual(), ch = chamada();
+        var nv = ch ? { ok: true, chamada: ch } : (M.temPalavraVoz && M.temPalavraVoz("bolota") != null ? M.nomeNaVoz(nome, M.temPalavraVoz) : { ok: true, chamada: "" });
+        if (!nv.ok) { $("vozApelido").hidden = false; $("vozNomeRuim").textContent = nome; mostra({ estado: "erro", msg: "falta o apelido de voz (abaixo)" }); return; }
+        $("vozApelido").hidden = true;
+        pintaChamada(nv.chamada || nome.toLowerCase());
+        if (ouvido) ouvido.desligar();
+        ouvido = M.createOuvido({ base: "voz/", petName: nome, chamada: nv.chamada || null, deviceId: lsg(KM) || null, aoEstado: mostra,
+          aoNivel: function (n) { $("vozNivel").style.width = Math.round(n * 100) + "%"; },
+          aoComando: function (cmd) {
+            M.mandarVoz(canal, cmd, obs);
+            $("vozUltimo").textContent = "✓ " + cmd.texto + " (" + new Date().toLocaleTimeString().slice(0, 5) + ")";
+          } });
+        return ouvido.ligar().then(function (st) { if (st.estado === "ouvindo") { lss(KL, "1"); micros(); } });
+      });
+    }
+    function desligar() { if (ouvido) ouvido.desligar(); lss(KL, null); $("vozNivel").style.width = "0"; }
+    $("vozLiga").onclick = function () { var s = ouvido && ouvido.estado().estado; if (s === "ouvindo" || s === "carregando") desligar(); else ligar(); };
+    $("vozMic").onchange = function () { lss(KM, this.value || null); if (ouvido) ouvido.trocarMicrofone(this.value); };
+    $("vozVer").onclick = function (ev) { ev.preventDefault(); var t = $("vozTodos"); t.hidden = !t.hidden; t.textContent = M.comandosDeVoz.join(" · "); };
+    $("vozApelidoOk").onclick = function () {
+      var a = $("vozApelidoTxt").value.trim().toLowerCase();
+      palavras().then(function () {
+        var r = M.nomeNaVoz(a, M.temPalavraVoz);
+        if (!a || !r.ok || r.chamada.split(" ").length > 2) { $("vozApelidoMsg").textContent = "não conheço \"" + a + "\". Tente outra palavra comum (ex.: pipoca, bolinha, pirata)."; return; }
+        lss(KA, r.chamada); $("vozApelidoMsg").textContent = ""; ligar();
+      });
+    };
+    function ligaObs(senha) {
+      if (obs) obs.fechar();
+      obs = M.createObsEmissor({ senha: senha, aoEstado: function (e, m) { $("vozObs").textContent = (e === "ok" ? "✅ " : e === "erro" ? "⚠️ " : "") + m; } });
+    }
+    $("vozSenhaOk").onclick = function () { var s = $("vozSenha").value; lss(KS, s || null); ligaObs(s); };
+    if (!window.obsstudio && lsg(KS)) ligaObs(lsg(KS));              // painel numa aba comum: o comando chega pela WebSocket do OBS
+    pintaChamada(chamada() || nomeAtual().toLowerCase());
+    if (lsg(KL) === "1") ligar();                                     // estava ligada: liga sozinha quando o painel (ou o OBS) abre de novo
+    return { ligar: ligar, desligar: desligar, ouvido: function () { return ouvido; } };
+  })();
+  window.__painel = { aj: aj, voz: voz };
+})();
+</script>
+</body>
+</html>
