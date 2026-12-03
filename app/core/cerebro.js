@@ -453,7 +453,7 @@
       var list = segs.filter(function (s) { return s && s[0]; }).map(function (s) { return { text: s[0], gesture: s[1] || "talk" }; });
       if (!list.length) return null;
       return { type: "fala", segs: list, prio: opt.prio || "cmd", user: opt.user || null, fx: opt.fx || null, sfx: opt.sfx || null, spont: !!opt.spont,
-               thought: !!opt.thought, key: S.lastKey || "" };
+               thought: !!opt.thought, cinema: !!opt.cinema, key: S.lastKey || "" };   // cinema: passa por cima do modo filme (só avisos curtos)
     }
     function sign(title, sub, opt) {
       opt = opt || {};
@@ -802,7 +802,7 @@
         }
         var ro = o.ordem(act, parts[1] || "") || {};
         d.n = ro.min || 0;
-        var ko = "ordem_" + act + (act === "calar" && ro.min ? "Min" : "");
+        var ko = ro.saiuDoFilme ? "ordem_saiuFilme" : "ordem_" + act + (act === "calar" && ro.min ? "Min" : "");
         if (act === "calar" || act === "sumir" || !cinema()) out.push(fala(pick(ko, d), { gesture: act === "calar" || act === "sumir" ? "nod" : "wave", prio: "cmd", user: an.name }));
         return out.filter(Boolean);
       }
@@ -811,12 +811,18 @@
         var antesM = o.modo().modo, mm = parts[1] ? o.modo(parts[1]) : null;
         if (!mm) { if (!cinema()) out.push(fala(pick("modoUso"), { gesture: "think", prio: "cmd", user: an.name })); return out.filter(Boolean); }
         if (mm.modo !== "filme" && !cinema()) out.push(fala(pick("modo_" + mm.modo) || pick("modoUso"), { gesture: "nod", prio: "cmd", user: an.name }));
+        // entrou no filme: avisa UMA vez, antes de o filme começar, e já diz como sair (no teste de 02/12 o streamer não sabia que tinha entrado)
+        else if (mm.modo === "filme" && antesM !== "filme") out.push(fala(pick("modo_filme", d), { gesture: "nod", prio: "cmd", user: an.name, cinema: true }));
         return out.filter(Boolean);
       }
       // consultar as necessidades funciona mesmo com ele mudo (as barras aparecem, a linha vai para o chat); em filme, não
       var soMedidor = (act === "painel" || act === "medidor") && !(o.cinema && o.cinema());
       // meta pedida pelo streamer/mod no meio do filme (por voz é comum): muda em silêncio, sem fala por cima do filme
       if (act === "meta" && cinema() && !an.bot && rank >= 3 && o.meta && parts.length > 1) { o.meta(parts.slice(1).join(" "), rank); return out; }
+      // pedido falado pelo streamer no meio do filme: não faz, mas avisa (de vez em quando) por que não fez e como sair
+      if (cinema() && !soMedidor && e.voz && o.cinema && o.cinema() && cdOk("filmeDica")) {
+        cdSet("filmeDica", 120000); out.push(fala(pick("filmeDica", d), { gesture: "shrug", prio: "cmd", user: an.name, cinema: true })); return out.filter(Boolean);
+      }
       if ((cinema() && !soMedidor) || an.bot) return out;
       if (CARE[act]) { careCmd(act, name, an, ses, parts, rank, out); return out.filter(Boolean); }
       if (rank < 3) {

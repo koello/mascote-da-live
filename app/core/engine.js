@@ -527,7 +527,7 @@
     /* ---------- falas do "cérebro" (conversa com o chat) ---------- */
     function falaData(e, spont) {
       var segs = (e.segs || []).filter(function (s) { return s && s.text; });
-      return { segs: segs, user: e.user || null, fx: e.fx || null, sfx: e.sfx || null, spont: !!(spont || e.spont), thought: !!e.thought, key: e.key || "",
+      return { segs: segs, user: e.user || null, fx: e.fx || null, sfx: e.sfx || null, spont: !!(spont || e.spont), thought: !!e.thought, cinema: !!e.cinema, key: e.key || "",
                dur: falaTiming(segs).total };
     }
     function onFala(e) {

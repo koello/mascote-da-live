@@ -124,6 +124,8 @@
     modoUso:     ["é assim: !modo jogo, conversa, filme, irl ou auto."],
     modo_jogo:     ["modo jogo. eu falo menos e deixo jogar.", "tá. modo jogo. vou só olhar. e julgar baixinho."],
     modo_conversa: ["modo conversa. agora sim, o assunto sou eu. brincadeira.", "modo conversa. pode falar que eu respondo."],
+    modo_filme:    ["modo filme. fico quietinho. pra me chamar: \"{nome}, acabou o filme\".", "🎬 sessão de cinema. eu fico mudo até alguém dizer \"{nome}, acabou o filme\"."],
+    filmeDica:     ["psiu, tô no modo filme 🎬. diz \"{nome}, acabou o filme\" que eu volto.", "agora não, tô vendo o filme. \"{nome}, pode falar\" me tira daqui."],
     modo_irl:      ["modo IRL. eu fico no meu canto e não atrapalho a paisagem.", "modo IRL. vou ficar parado. quem anda é o streamer."],
 
     /* ---------- comandos e joguinhos ---------- */
@@ -193,6 +195,7 @@
     ordem_falamenos:  ["tá. vou falar menos. vai ser difícil.", "entendi o recado. menos eu."],
     ordem_falamais:   ["agora sim. deixa que eu falo.", "pediu, levou. vou falar mais."],
     ordem_falanormal: ["voltando ao normal. o meu normal.", "ritmo normal. combinado."],
+    ordem_saiuFilme:  ["fim do filme? beleza. voltei a falar.", "acabou a sessão de cinema. pode me ouvir de novo."],
     ordem_semsom:     ["sem som. só no gesto.", "som desligado. mímica ativada."],
     ordem_comsom:     ["som de volta. com moderação.", "posso fazer barulho de novo. pouco."],
     ordem_sumir:      ["tá. tô saindo. me chama.", "sumindo. finge que eu nunca estive aqui."],

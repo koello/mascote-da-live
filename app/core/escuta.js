@@ -34,8 +34,8 @@
     // aparecer e sumir
     ["some"], ["se esconde"], ["sai da tela"], ["volta"], ["aparece"],
     // tipo de live
-    ["modo jogo"], ["modo conversa"], ["modo filme"], ["modo cinema"], ["modo rua", "modo irl"], ["modo automático", "modo auto"],
-    ["vamos ver um filme"], ["acabou o filme"], ["vamos jogar"], ["vamos conversar"],
+    ["modo jogo"], ["modo conversa"], ["modo filme"], ["modo cinema"], ["modo rua", "modo irl"], ["modo automático", "modo auto"], ["modo normal", "modo auto"],
+    ["vamos ver um filme"], ["acabou o filme"], ["chega de filme", "acabou o filme"], ["vamos jogar"], ["vamos conversar"],
     // cuidar dele
     ["banho"], ["brincar"], ["carinho"], ["dorme"], ["acorda"],
     ["come pizza"], ["come hambúrguer"], ["come sushi"], ["come miojo"], ["come pipoca"], ["come brigadeiro"], ["come sorvete"],
@@ -85,6 +85,7 @@
 
   /* o texto que entra no tradutor do chat para cada frase falada */
   var PARA = {}; COMANDOS.forEach(function (c) { PARA[c[0]] = c[1] || c[0]; });
+  var FIRME = { "modo filme": 1, "modo cinema": 1, "vamos ver um filme": 1 };
   var FRASES = COMANDOS.map(function (c) { return c[0].split(" "); }).sort(function (a, b) { return b.length - a.length; });
 
   /* o: { petName, chamada (apelido de voz já conferido; senão usa o nome), now, repeteMs, confMin } */
@@ -132,7 +133,8 @@
             }
             if (notas.length === alvo.length) {         // média firme E nenhuma palavra chutada ("o bolota é muito engraçado" → "bolota meta", com meta 0.40)
               var media = notas.reduce(function (s, x) { return s + x; }, 0) / notas.length;
-              if (media < MEDIA || Math.min.apply(null, notas) < CONF) return null;
+              var firme = FIRME[falada] ? 0.15 : 0;      // entrar no filme cala o mascote até alguém tirar: pede mais certeza
+              if (media < MEDIA + firme || Math.min.apply(null, notas) < CONF + firme) return null;
             }
           }
           var t = now();

@@ -559,7 +559,7 @@
       var d = p.data, segs = d.segs || [], T = M.falaTiming(segs), cues = [];
       segs.forEach(function (s, i) {
         var tm = T.segs[i];
-        cues.push({ at: tm.at, fn: function () { o.say(s.text, { hold: tm.hold + (i === segs.length - 1 ? 500 : 0), thought: !!d.thought }); gestureCue(s.gesture); } });
+        cues.push({ at: tm.at, fn: function () { o.say(s.text, { hold: tm.hold + (i === segs.length - 1 ? 500 : 0), thought: !!d.thought, cinema: !!d.cinema }); gestureCue(s.gesture); } });
       });
       if (d.fx === "heart") cues.push({ at: 200, fn: function () { fx.spawn("heart", 5, 56, 68, { spread: 30 }); } });
       if (d.fx === "party") for (var k = 0; k < 4; k++) (function (k) {

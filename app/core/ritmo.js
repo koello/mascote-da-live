@@ -192,19 +192,28 @@
       /* ORDENS do streamer/mod pelo nome ("Bolota, fica quieto"). min = por quantos minutos (0 = até a live acabar).
          calar · falar · falamenos · falamais · falanormal · semsom · comsom · sumir · voltar */
       ordem: function (acao, arg) {
-        var t = now(), min = Math.max(0, Math.min(600, parseInt(arg, 10) || 0)), ate = t + (min ? min * MIN : ATE_O_FIM);
+        var t = now(), min = Math.max(0, Math.min(600, parseInt(arg, 10) || 0)), ate = t + (min ? min * MIN : ATE_O_FIM), saiu = false;
+        /* "pode falar" e "volta ao normal" no meio do filme: o streamer quer o mascote falando, então o filme acaba.
+           (No teste de voz do Gabriel, 02/12, ele ficou preso no filme mandando "voltar".) Se o filme veio sozinho
+           (categoria ou título da live), fica em conversa até a próxima live. */
+        function sairDoFilme() {
+          if (!preset().cinema) return false;
+          S.manual = null; fixoNoLink = false;
+          if (preset().cinema) S.manual = "conversa";
+          return true;
+        }
         if (acao === "calar") S.calado = ate;
-        else if (acao === "falar") S.calado = 0;
+        else if (acao === "falar") { S.calado = 0; saiu = sairDoFilme(); }
         else if (acao === "falamenos") { S.falaMan = 0.5; S.calado = 0; }
         else if (acao === "falamais") { S.falaMan = 1.5; S.calado = 0; }
-        else if (acao === "falanormal") { S.falaMan = null; S.calado = 0; }
+        else if (acao === "falanormal") { S.falaMan = null; S.calado = 0; S.sumido = 0; saiu = sairDoFilme(); }    // "volta ao normal": tudo de volta
         else if (acao === "semsom") S.somMan = "nenhum";
         else if (acao === "comsom") S.somMan = null;
         else if (acao === "sumir") S.sumido = ate;
         else if (acao === "voltar") { S.sumido = 0; S.calado = 0; }
         else return null;
         guardar();
-        return { acao: acao, min: acao === "calar" || acao === "sumir" ? min : 0, calado: calado(), sumido: sumido() };
+        return { acao: acao, min: acao === "calar" || acao === "sumir" ? min : 0, calado: calado(), sumido: sumido(), saiuDoFilme: saiu };
       },
       calado: calado, sumido: sumido,
       cinema: function () { return !!preset().cinema; },

@@ -41,7 +41,7 @@
     [re("aparece|aparecer|pode voltar|volta|voltar|cade voce|cade vc|vem ca|vem aqui|pode aparecer"), "ord:voltar"],
     [re("modo (jogo|game|conversa|papo|filme|cinema|react|irl|rua|auto|automatico|normal)"), "br:modo", function (r, m) { return m[2].replace(/^modo /, ""); }],
     [re("hora do filme|vamos (ver|assistir)|vou (ver|assistir)|bora (ver|assistir)|vai comecar o (filme|react|episodio)|hora do react"), "br:modo", function () { return "filme"; }],
-    [re("acabou o (filme|react|episodio)|fim do filme"), "br:modo", function () { return "auto"; }],
+    [re("acabou o (filme|react|episodio)|fim do filme|chega de filme|sai do (modo )?filme"), "br:modo", function () { return "auto"; }],
     [re("vamos jogar|bora jogar|hora de jogar|vou jogar"), "br:modo", function () { return "jogo"; }],
     [re("vamos conversar|bora conversar|hora do papo"), "br:modo", function () { return "conversa"; }],
     [re("vai dormir|dorme|dormir|descansa|tira um cochilo|tira uma soneca"), "eng:!dormir"],
