@@ -5,196 +5,285 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mascote da Live</title>
-<meta name="description" content="Um mascote vivo na sua live da Twitch. O chat chama pelo nome e ele obedece: come, toma banho, dança e zoa o atraso do streamer. Grátis, sem login, pronto no OBS em 30 segundos.">
+<meta name="description" content="O bichinho virtual cresceu e foi morar na sua live da Twitch. O chat chama pelo nome e ele obedece: come, toma banho, dança e zoa o atraso do streamer. Grátis, sem login, pronto no OBS em 30 segundos.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Mascote da Live: um mascote vivo na sua live">
+<meta property="og:title" content="Mascote da Live: o bichinho virtual que mora na sua live">
 <meta property="og:description" content="O chat chama pelo nome e ele obedece. Grátis, sem login, pronto no OBS em 30 segundos.">
 <meta property="og:image" content="https://koello.github.io/mascote-da-live/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#131118">
+<meta name="theme-color" content="#6e46c9">
 <link rel="icon" type="image/png" href="img/cabeca.png">
-<link rel="preload" href="app/assets/fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="app/assets/fonts/archivo-pt-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* A página é uma live: a tela com o mascote e o chat no topo, a adoção do lado.
-   Cada seção abre com a mensagem de chat que faz aquilo acontecer. */
-@font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: swap; src: url("app/assets/fonts/pixelify-sans-latin-700-normal.woff2") format("woff2"); }
+/* A página é um bichinho virtual dos anos 90 e o manual dele.
+   Em cima, o aparelho: um ovo de plástico uva translúcido com tela de LCD, onde roda o mascote de verdade com um chat de mentira.
+   Embaixo, o manual de instruções. O LCD verde marca tudo o que aparece na tela ou que o chat digita. */
+@font-face { font-family: "Archivo"; font-weight: 400 850; font-stretch: 100% 125%; font-display: swap; src: url("app/assets/fonts/archivo-pt-var.woff2") format("woff2"); }
 @font-face { font-family: "Pixelify Sans"; font-weight: 400; font-display: swap; src: url("app/assets/fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Pixelify Sans"; font-weight: 600; font-display: swap; src: url("app/assets/fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); }
 :root {
-  --tinta: #131118;      /* fundo: quase preto, puxado para o violeta do mascote */
-  --palco: #1d1a25;      /* superfícies */
-  --linha: #332e40;      /* bordas */
-  --texto: #f4f0e6;      /* texto: branco quente */
-  --apagado: #a8a2b5;    /* texto secundário */
-  --destaque: #ffd23f;   /* marca-texto: chamada principal, o que se clica */
-  --vivo: #ff4d5e;       /* ao vivo, alerta */
-  --ok: #5fd4a8;
-  --display: "Pixelify Sans", ui-monospace, "Cascadia Mono", Menlo, monospace;
-  --corpo: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-  color-scheme: dark;
+  --fundo: #e6e9e1;      /* a mesa: cinza-esverdeado claro, frio, primo do LCD */
+  --papel: #f8faf4;      /* a ficha e os quadros do manual */
+  --tinta: #22183a;      /* texto: uva quase preta */
+  --apagado: #5b5670;    /* texto de apoio */
+  --linha: #c3c9ba;      /* fios e bordas do manual */
+  --casca: #6e46c9;      /* plástico uva */
+  --casca-clara: #a88bf0;
+  --casca-funda: #3e2385;
+  --lcd: #aebb9f;        /* tela */
+  --lcd-tinta: #233021;  /* pixel aceso */
+  --lcd-meio: #6f7e62;
+  --laranja: #ff7b22;    /* só o que se aperta */
+  --laranja-funda: #c25510;
+  --laranja-tinta: #2a1405;
+  --alerta: #b3261e;
+  --titulo: "Archivo", "Arial Black", system-ui, sans-serif;
+  --corpo: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --pixel: "Pixelify Sans", ui-monospace, Menlo, monospace;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--tinta); color: var(--texto); font: 400 17px/1.55 var(--corpo); }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: 400 17px/1.6 var(--corpo); font-stretch: 100%; }
 img { max-width: 100%; }
-a { color: var(--destaque); }
-:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
-.embrulho { width: min(1180px, 100% - 32px); margin-inline: auto; }
+a { color: var(--casca-funda); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.embrulho { width: min(1200px, 100% - 32px); margin-inline: auto; }
+h1, h2, h3 { font-family: var(--titulo); font-stretch: 125%; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
 
 /* topo */
-.topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
-.marca { display: flex; align-items: center; gap: 10px; color: var(--texto); text-decoration: none; font: 700 20px/1 var(--display); letter-spacing: .5px; }
-.marca img { width: 28px; height: 28px; image-rendering: pixelated; }
-.topo nav { display: flex; gap: 20px; align-items: center; font-size: 15px; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
+.marca { display: flex; align-items: center; gap: 10px; color: var(--tinta); text-decoration: none; font: 800 19px/1 var(--titulo); font-stretch: 125%; }
+.marca i { width: 30px; height: 24px; border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .55), transparent 42%), var(--casca); position: relative; flex: none; }
+.marca i::after { content: ""; position: absolute; left: 8px; top: 7px; width: 14px; height: 9px; border-radius: 2px; background: var(--lcd); box-shadow: inset 0 0 0 2px var(--casca-funda); }
+.topo nav { display: flex; gap: 22px; align-items: center; font-size: 15px; }
 .topo nav a { color: var(--apagado); text-decoration: none; }
-.topo nav a:hover { color: var(--texto); }
-.topo nav a.botao { color: #1a1406; }
+.topo nav a:hover { color: var(--tinta); text-decoration: underline; }
+.botao { display: inline-flex; align-items: center; gap: 10px; font: 750 16px/1 var(--titulo); font-stretch: 112%; color: var(--laranja-tinta); background: var(--laranja); text-decoration: none; padding: 12px 18px; border-radius: 999px; box-shadow: inset 0 -3px 0 var(--laranja-funda), 0 2px 0 rgba(34, 24, 58, .25); }
+.botao:hover { filter: brightness(1.05); }
+.botao:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 var(--laranja-funda); }
+.topo nav a.botao { color: var(--laranja-tinta); }
+.topo nav a.botao:hover { text-decoration: none; }
 
 /* abertura */
-.abertura { padding-block: 20px 56px; }
-h1 { font: 700 clamp(40px, 5.6vw, 76px)/.94 var(--display); margin: 0 0 18px; letter-spacing: -.5px; text-wrap: balance; }
-h1 em { font-style: normal; color: var(--destaque); }
-.lead { font-size: clamp(17px, 1.6vw, 20px); color: var(--apagado); max-width: 60ch; margin: 0 0 18px; }
-.lead b { color: var(--texto); font-weight: 600; }
-.selos { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 24px; }
-.esquerda { min-width: 0; }
-.selos li { font: 400 15px/1 var(--display); padding: 8px 12px; border: 2px solid var(--linha); border-radius: 4px; }
-.selos li::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--ok); margin-right: 8px; vertical-align: 1px; }
+.abertura { padding-block: 18px 72px; }
+.chamada { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23em); gap: 48px; align-items: end; margin-bottom: 30px; }
+h1 { font-size: clamp(36px, 4.4vw, 62px); line-height: 1; font-stretch: 116%; }
+h1 span { display: block; font-stretch: 100%; font-weight: 500; color: var(--casca-funda); }
+.lead { font-size: clamp(17px, 1.5vw, 19px); color: var(--apagado); max-width: 46ch; margin: 0; }
+.lead b { color: var(--tinta); font-weight: 650; }
+.cena { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr); gap: 40px; align-items: start; }
 
-.cena { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+/* O APARELHO: um ovo deitado, de plástico uva translúcido */
+.aparelho { position: relative; padding-top: 34px; }
+.ovo { position: relative; padding: 15% 13% 9%; border-radius: 50% 50% 48% 48% / 57% 57% 43% 43%;
+  background: radial-gradient(ellipse 46% 34% at 30% 18%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 70%),
+              radial-gradient(ellipse 60% 50% at 70% 92%, rgba(30, 10, 70, .45), rgba(30, 10, 70, 0) 70%),
+              linear-gradient(162deg, #9a77ea 0%, var(--casca) 42%, #55309f 78%, var(--casca-funda) 100%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -10px 24px rgba(20, 6, 50, .45), 0 22px 30px -18px rgba(34, 24, 58, .55); }
+/* o miolo transparente deixa ver a placa por dentro */
+.ovo::before { content: ""; position: absolute; inset: 9% 7% 7%; border-radius: inherit; pointer-events: none; opacity: .22;
+  background: linear-gradient(90deg, transparent 49.6%, #e8dcff 49.6%, #e8dcff 50.4%, transparent 50.4%) 0 0 / 34px 34px,
+              linear-gradient(0deg, transparent 49.6%, #e8dcff 49.6%, #e8dcff 50.4%, transparent 50.4%) 0 0 / 34px 34px;
+  -webkit-mask: radial-gradient(ellipse at 50% 55%, #000 30%, transparent 72%); mask: radial-gradient(ellipse at 50% 55%, #000 30%, transparent 72%); }
+/* chaveiro: argola de metal presa numa alça de plástico no topo do ovo */
+.argola { position: absolute; left: 50%; top: 0; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; border: 6px solid #b9b6c4; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 1px 0 rgba(34, 24, 58, .3); z-index: 1; }
+.argola::after { content: ""; position: absolute; left: 50%; top: 26px; width: 22px; height: 22px; margin-left: -11px; border-radius: 7px 7px 4px 4px; background: linear-gradient(#8f6be3, var(--casca)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35); }
+.frente { position: relative; background: rgba(34, 18, 74, .38); border-radius: 22px; padding: 14px 16px 16px; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .25), 0 1px 0 rgba(255, 255, 255, .25); }
+.icones { display: flex; justify-content: space-between; padding: 0 6%; margin: 2px 0 8px; }
+.icones.baixo { margin: 8px 0 2px; }
+.icones svg { width: 22px; height: 22px; display: block; color: rgba(232, 222, 255, .38); transition: color .15s; }
+.icones svg.aceso { color: #f2ecff; filter: drop-shadow(0 0 4px rgba(242, 236, 255, .7)); }
+.moldura { background: #1d1238; border-radius: 10px; padding: 9px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .06); }
 
-/* a "live" de demonstração */
-.tela-wrap { display: flex; flex-direction: column; gap: 8px; }
-.tela { position: relative; aspect-ratio: 16 / 9; border: 3px solid var(--linha); border-radius: 6px; overflow: hidden; background: #0b1424; container-type: inline-size; }
+/* a tela (a live de demonstração) */
+.tela { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #0b1424; container-type: inline-size; }
 .tela canvas.cenario { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .tela iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; border: 0; transform-origin: 0 0; pointer-events: none; color-scheme: normal; background: transparent; }
-.aovivo { position: absolute; left: 2.2cqw; top: 2.2cqw; font: 700 clamp(9px, 1.5cqw, 13px)/1 var(--display); background: var(--vivo); color: #fff; padding: .45em .6em .4em; border-radius: 3px; letter-spacing: .5px; }
-.chat { position: absolute; right: 0; top: 0; bottom: 0; width: 33%; margin: 0; padding: 2.4cqw 1.8cqw; list-style: none; display: flex; flex-direction: column; justify-content: flex-end; gap: .55cqw;
-        background: linear-gradient(90deg, rgba(10, 8, 16, 0), rgba(10, 8, 16, .55) 18%, rgba(10, 8, 16, .7)); font: 400 clamp(9px, 1.55cqw, 14px)/1.3 var(--corpo); overflow: hidden; }
+.aovivo { position: absolute; left: 2.2cqw; top: 2.2cqw; font: 600 clamp(9px, 1.6cqw, 13px)/1 var(--pixel); background: #e5484d; color: #fff; padding: .45em .6em .4em; border-radius: 3px; }
+.chat { position: absolute; right: 0; top: 0; bottom: 0; width: 36%; margin: 0; padding: 2.4cqw 1.8cqw; list-style: none; display: flex; flex-direction: column; justify-content: flex-end; gap: .6cqw;
+        background: linear-gradient(90deg, rgba(10, 8, 16, 0), rgba(10, 8, 16, .55) 18%, rgba(10, 8, 16, .72)); color: #f4f0e6; font: 400 clamp(9px, 1.9cqw, 14px)/1.3 var(--corpo); overflow: hidden; }
 .chat li { animation: entra .25s ease-out; overflow-wrap: anywhere; }
 .chat li b { font-weight: 700; }
-.chat li.bits { background: rgba(255, 210, 63, .14); border-left: 3px solid var(--destaque); padding: .3em .5em; border-radius: 2px; }
+.chat li.bits { background: rgba(255, 210, 63, .16); border-left: 3px solid #ffd23f; padding: .3em .5em; border-radius: 2px; }
 @keyframes entra { from { transform: translateY(6px); opacity: .2; } }
-.legenda { font-size: 14px; color: var(--apagado); margin: 0; }
+/* modo LCD: a mesma live, desenhada como tela de bichinho virtual */
+.tela.lcd { background: #f1f5ea; }
+.tela.lcd canvas.cenario { display: none; }
+.tela.lcd iframe { filter: grayscale(1) contrast(1.35) brightness(1.04); }
+.tela.lcd .chat { background: none; color: var(--lcd-tinta); font-family: var(--pixel); font-weight: 400; }
+.tela.lcd .chat li b { color: var(--lcd-tinta) !important; font-weight: 600; }
+.tela.lcd .chat li.bits { background: none; border-left: 2px dotted var(--lcd-tinta); }
+.tela.lcd .aovivo { background: var(--lcd-tinta); color: #e9efe0; }
+.tela.lcd::after { content: ""; position: absolute; inset: 0; background: var(--lcd); mix-blend-mode: multiply; pointer-events: none; }
+.tela.lcd::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(35, 48, 33, .07) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(35, 48, 33, .07) 0 1px, transparent 1px 3px); }
+.tela.ligando > * { opacity: 0; }
 
-/* adoção */
-.adocao { background: var(--palco); border: 3px solid var(--linha); border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
-.adocao h2 { font: 700 26px/1 var(--display); margin: 0; }
+/* comandos do aparelho: a chave da tela e os três botões */
+.controles-ovo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 0 4%; }
+.chave { display: flex; align-items: center; gap: 8px; font: 600 13px/1 var(--titulo); font-stretch: 112%; color: rgba(242, 236, 255, .85); background: none; border: 0; padding: 4px; cursor: pointer; }
+.chave .trilho { width: 44px; height: 20px; border-radius: 10px; background: #1d1238; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .5); position: relative; }
+.chave .trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 14px; border-radius: 7px; background: linear-gradient(#e8e4f2, #a9a4ba); transition: left .18s; }
+.chave[aria-checked="true"] .trilho::after { left: 23px; }
+.chave .op { opacity: .55; } .chave[aria-checked="false"] .op-lcd, .chave[aria-checked="true"] .op-cores { opacity: 1; }
+.botoes { display: flex; gap: clamp(12px, 2.4vw, 26px); }
+.botoes button { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; font: 600 13px/1 var(--titulo); font-stretch: 112%; color: rgba(242, 236, 255, .9); }
+.botoes button i { width: clamp(34px, 4.4vw, 46px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #ffb37a, var(--laranja) 52%, var(--laranja-funda)); box-shadow: 0 4px 0 #7a3308, 0 6px 8px rgba(20, 6, 50, .45), inset 0 1px 0 rgba(255, 255, 255, .5); transition: transform .06s, box-shadow .06s; }
+.botoes button:active i, .botoes button.apertado i { transform: translateY(3px); box-shadow: 0 1px 0 #7a3308, 0 2px 4px rgba(20, 6, 50, .45), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.legenda { font-size: 14px; color: var(--apagado); margin: 18px auto 0; max-width: 56ch; text-align: center; }
+
+/* A FICHA DE NASCIMENTO (a adoção) */
+.ficha { background: var(--papel); border-radius: 14px; box-shadow: 0 1px 0 rgba(34, 24, 58, .08), 0 18px 34px -24px rgba(34, 24, 58, .5); overflow: hidden; }
+.ficha header { background: var(--tinta); color: #f2ecff; padding: 16px 22px 14px; }
+.ficha h2 { font-size: 22px; line-height: 1.1; }
+.ficha header p { margin: 4px 0 0; font-size: 14px; color: #c9c0e0; }
+.ficha .corpo { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 20px; }
 .passo { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
-.n { width: 30px; height: 30px; display: grid; place-items: center; font: 700 16px/1 var(--display); background: var(--destaque); color: #1a1406; border-radius: 3px; }
-.campos { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.adocao label { display: block; font-size: 14px; color: var(--apagado); margin-bottom: 4px; }
-.adocao input[type="text"] { width: 100%; font: 400 17px/1 var(--corpo); color: var(--texto); background: var(--tinta); border: 2px solid var(--linha); border-radius: 4px; padding: 11px 12px; }
-.adocao input[type="text"]:focus { border-color: var(--destaque); outline: none; }
+.n { width: 30px; height: 30px; display: grid; place-items: center; font: 800 15px/1 var(--titulo); color: var(--laranja-tinta); background: radial-gradient(circle at 38% 32%, #ffb37a, var(--laranja) 60%); border-radius: 50%; box-shadow: 0 2px 0 var(--laranja-funda); }
+.campos { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ficha label, .ficha legend { display: block; font-size: 14px; font-weight: 600; color: var(--tinta); margin-bottom: 5px; padding: 0; }
+.ficha label small { font-weight: 400; color: var(--apagado); }
+.ficha input[type="text"] { width: 100%; font: 400 17px/1 var(--corpo); color: var(--tinta); background: #fff; border: 2px solid var(--tinta); border-radius: 6px; padding: 11px 12px; }
+.ficha input[type="text"]::placeholder { color: #8d889f; }
+.ficha input[type="text"]:focus { outline: 3px solid var(--laranja); outline-offset: 1px; }
 .prefixo { display: flex; align-items: stretch; }
-.prefixo span { font: 400 15px/1 var(--mono); color: var(--apagado); background: var(--tinta); border: 2px solid var(--linha); border-right: 0; border-radius: 4px 0 0 4px; padding: 0 2px 0 10px; display: flex; align-items: center; }
-.prefixo input[type="text"] { border-left: 0; border-radius: 0 4px 4px 0; padding-left: 2px; }
-.aviso { font-size: 13px; color: var(--destaque); min-height: 0; margin: 0; }
+.prefixo span { font-size: 15px; color: var(--apagado); background: #fff; border: 2px solid var(--tinta); border-right: 0; border-radius: 6px 0 0 6px; padding: 0 1px 0 11px; display: flex; align-items: center; }
+.prefixo input[type="text"] { border-left: 0; border-radius: 0 6px 6px 0; padding-left: 2px; }
+.aviso { font-size: 13px; color: var(--alerta); margin: 5px 0 0; }
 .aviso:empty { display: none; }
 .nome-linha { display: flex; gap: 6px; } .nome-linha input { flex: 1; min-width: 0; }
-.nome-linha button { white-space: nowrap; padding: 0 10px; }
-.voz-nome { font-size: 13px; color: var(--apagado); margin: 4px 0 0; } .voz-nome:empty { display: none; } .voz-nome b { color: var(--texto); }
-#apelidoBox { margin-top: 6px; } #apelidoBox[hidden] { display: none; }
+.voz-nome { font-size: 13px; color: var(--apagado); margin: 5px 0 0; } .voz-nome:empty { display: none; } .voz-nome b { color: var(--tinta); }
+#apelidoBox { margin-top: 8px; } #apelidoBox[hidden] { display: none; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-legend { font-size: 14px; color: var(--apagado); margin-bottom: 6px; padding: 0; }
 .visuais-escolha { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
 .visuais-escolha label, .cores label { margin: 0; cursor: pointer; position: relative; }
 .visuais-escolha input, .cores input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.visuais-escolha img { display: block; width: 100%; height: auto; image-rendering: pixelated; background: var(--tinta); border: 2px solid var(--linha); border-radius: 4px; padding: 3px 1px; }
-.visuais-escolha input:checked + img { border-color: var(--destaque); background: #2a2410; }
-.visuais-escolha input:focus-visible + img, .cores input:focus-visible + span { outline: 3px solid var(--destaque); outline-offset: 2px; }
-.nome-visual { font-size: 13px; color: var(--texto); margin: 6px 0 0; min-height: 1.2em; }
-.cores { display: flex; flex-wrap: wrap; gap: 6px; }
-.cores span { display: block; width: 26px; height: 26px; border-radius: 3px; border: 2px solid rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
-.cores input:checked + span { outline: 3px solid var(--destaque); outline-offset: 2px; }
-.arrastar { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; font: 700 20px/1 var(--display); color: #1a1406; background: var(--destaque); text-decoration: none; padding: 16px 18px; border-radius: 5px; box-shadow: 0 4px 0 #a8841a; cursor: grab; user-select: none; -webkit-user-drag: element; }
-.arrastar:active { cursor: grabbing; transform: translateY(2px); box-shadow: 0 2px 0 #a8841a; }
-.arrastar .alca { width: 12px; height: 20px; background: radial-gradient(circle, #1a1406 1.6px, transparent 2px) 0 0 / 6px 6px; }
-.arrastar[aria-disabled="true"] { background: var(--linha); color: var(--apagado); box-shadow: none; cursor: not-allowed; }
+.visuais-escolha img { display: block; width: 100%; height: auto; image-rendering: pixelated; background: var(--lcd); border: 2px solid transparent; border-radius: 6px; padding: 4px 1px; }
+.visuais-escolha input:checked + img { border-color: var(--laranja); background: #c9d4ba; }
+.visuais-escolha input:focus-visible + img, .cores input:focus-visible + span { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.nome-visual { font-size: 13px; color: var(--apagado); margin: 6px 0 0; min-height: 1.2em; }
+.cores { display: flex; flex-wrap: wrap; gap: 7px; }
+.cores span { display: block; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(0, 0, 0, .2); }
+.cores input:checked + span { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.arrastar { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; font: 800 19px/1 var(--titulo); font-stretch: 115%; color: var(--laranja-tinta); background: var(--laranja); text-decoration: none; padding: 17px 18px; border-radius: 999px; box-shadow: inset 0 -4px 0 var(--laranja-funda), 0 3px 0 rgba(34, 24, 58, .2); cursor: grab; user-select: none; -webkit-user-drag: element; }
+.arrastar:active { cursor: grabbing; transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--laranja-funda); }
+.arrastar .alca { width: 12px; height: 20px; background: radial-gradient(circle, var(--laranja-tinta) 1.6px, transparent 2px) 0 0 / 6px 6px; }
+.arrastar[aria-disabled="true"] { background: #dcdfd5; color: var(--apagado); box-shadow: inset 0 0 0 2px var(--linha); cursor: not-allowed; }
 .arrastar[aria-disabled="true"] .alca { display: none; }
 .dica { font-size: 14px; color: var(--apagado); margin: 8px 0 0; }
-.dica b { color: var(--texto); font-weight: 600; }
-.copiar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
-button.secundario { font: 400 15px/1 var(--corpo); color: var(--texto); background: transparent; border: 2px solid var(--linha); border-radius: 4px; padding: 9px 12px; cursor: pointer; }
-button.secundario:hover { border-color: var(--apagado); }
-button.secundario:disabled { opacity: .5; cursor: not-allowed; }
-.link-manual { width: 100%; font: 400 12px/1.3 var(--mono); color: var(--apagado); background: var(--tinta); border: 2px solid var(--linha); border-radius: 4px; padding: 8px; }
+.dica b { color: var(--tinta); font-weight: 650; }
+.copiar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+button.secundario { font: 600 15px/1 var(--corpo); color: var(--tinta); background: #fff; border: 2px solid var(--tinta); border-radius: 999px; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
+button.secundario:hover { background: #f0eefa; }
+button.secundario:disabled { opacity: .45; cursor: not-allowed; background: #fff; }
+.link-manual { width: 100%; font: 400 12px/1.3 ui-monospace, Menlo, monospace; color: var(--apagado); background: #fff; border: 2px solid var(--linha); border-radius: 6px; padding: 8px; }
 .link-manual[hidden] { display: none; }
-kbd { font: 700 16px/1 var(--display); background: var(--tinta); border: 2px solid var(--linha); border-bottom-width: 4px; border-radius: 4px; padding: 5px 9px; color: var(--texto); white-space: nowrap; }
 .passo p { margin: 4px 0 0; }
-.mais { font-size: 14px; color: var(--apagado); margin: 0; border-top: 2px solid var(--linha); padding-top: 14px; }
+.lcd-tira { display: inline-block; font: 600 16px/1.2 var(--pixel); color: var(--lcd-tinta); background: var(--lcd); border-radius: 4px; padding: 6px 10px 5px; box-shadow: inset 0 2px 0 rgba(35, 48, 33, .22); white-space: nowrap; }
+.mais { font-size: 14px; color: var(--apagado); margin: 0; padding-top: 16px; border-top: 2px dashed var(--linha); }
 .so-celular { display: none; }
 @media (pointer: coarse) { .so-celular { display: block; } .so-pc { display: none; } }
-.botao { display: inline-flex; align-items: center; gap: 8px; font: 700 16px/1 var(--display); color: #1a1406; background: var(--destaque); text-decoration: none; padding: 11px 16px; border-radius: 4px; box-shadow: 0 3px 0 #a8841a; }
 
-/* seções */
-.bloco { padding-block: 64px; border-top: 2px solid var(--linha); }
-.comando { font: 400 15px/1 var(--mono); color: var(--apagado); margin: 0 0 14px; display: inline-flex; gap: 8px; align-items: center; background: var(--palco); border: 2px solid var(--linha); padding: 8px 12px; border-radius: 4px; }
-.comando b { color: #ff9ad5; font-weight: 700; }
-.comando > span { color: var(--texto); }
-h2.titulo { font: 700 clamp(30px, 4.2vw, 50px)/1 var(--display); margin: 0 0 14px; text-wrap: balance; }
-.bloco > .embrulho > p, .texto { max-width: 62ch; color: var(--apagado); margin: 0 0 26px; font-size: 18px; }
-.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-.lista-comandos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.lista-comandos li { background: var(--palco); border: 2px solid var(--linha); border-radius: 5px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-.lista-comandos kbd { align-self: flex-start; font-size: 15px; }
-.lista-comandos span { color: var(--apagado); font-size: 15px; }
-.barras-demo { width: 100%; height: 196px; border: 0; color-scheme: normal; background: transparent; }
-.barras-moldura { background: var(--palco); border: 2px solid var(--linha); border-radius: 6px; padding: 18px; display: grid; place-items: center; }
-.galeria { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; margin-bottom: 40px; }
-.galeria.oito { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-.galeria figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.galeria img { width: 100%; height: auto; max-width: 117px; image-rendering: pixelated; }
-.galeria figcaption { font-size: 13px; color: var(--apagado); line-height: 1.3; }
-.galeria figcaption b { display: block; font: 700 15px/1.2 var(--display); color: var(--texto); }
-h3.sub { font: 700 22px/1.1 var(--display); margin: 0 0 14px; }
-.controles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 28px; }
-.controles li { padding-left: 18px; position: relative; color: var(--apagado); }
-.controles li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; background: var(--destaque); }
-.controles b { color: var(--texto); font-weight: 600; }
-.numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.numeros div { background: var(--palco); border: 2px solid var(--linha); border-radius: 6px; padding: 20px; }
-.numeros strong { display: block; font: 700 clamp(40px, 5vw, 60px)/1 var(--display); color: var(--destaque); font-variant-numeric: tabular-nums; }
-.numeros span { color: var(--apagado); font-size: 15px; }
-.nota { font-size: 13px; color: var(--apagado); margin-top: 12px; }
-.perguntas { display: flex; flex-direction: column; gap: 8px; max-width: 820px; }
-.perguntas details { background: var(--palco); border: 2px solid var(--linha); border-radius: 5px; }
-.perguntas summary { cursor: pointer; padding: 14px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+/* O MANUAL */
+.parte { padding-block: 80px; }
+.parte + .parte { padding-top: 0; }
+.parte h2 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.04; margin-bottom: 14px; }
+.parte h3 { font-size: 22px; line-height: 1.15; margin: 48px 0 16px; }
+.parte p.texto { max-width: 60ch; color: var(--apagado); margin: 0 0 28px; font-size: 18px; }
+.manual { background: var(--papel); border-radius: 20px; padding: clamp(28px, 5vw, 64px); }
+.duas { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.lista-comandos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.lista-comandos li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 18px; align-items: baseline; }
+.lista-comandos li p { margin: 0; color: var(--apagado); font-size: 16px; }
+.lista-comandos .lcd-tira { justify-self: start; white-space: normal; }
+.barras-moldura { background: #1d1238; border-radius: 16px; padding: 12px; box-shadow: 0 0 0 10px var(--casca), 0 0 0 11px var(--casca-funda); margin: 11px; }
+.barras-demo { display: block; width: 100%; height: 196px; border: 0; border-radius: 6px; color-scheme: normal; background: #1d1238; }
+
+/* árvore de evolução, como as tabelas de crescimento dos bichinhos virtuais */
+.arvore { display: flex; flex-direction: column; align-items: center; }
+.arvore figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.arvore img { width: 100%; height: auto; image-rendering: pixelated; }
+.arvore figcaption { font-size: 13px; color: var(--apagado); line-height: 1.3; }
+.arvore figcaption b { display: block; font: 800 15px/1.2 var(--titulo); font-stretch: 115%; color: var(--tinta); }
+.raiz { width: 120px; position: relative; padding-bottom: 30px; }
+.raiz img { max-width: 72px; background: var(--lcd); border-radius: 10px; padding: 8px 6px; }
+.raiz::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 2px; height: 22px; background: var(--tinta); }
+.galhos { list-style: none; margin: 0; padding: 22px 0 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; width: 100%; position: relative; }
+.galhos::before { content: ""; position: absolute; top: 0; left: 6.25%; right: 6.25%; height: 2px; background: var(--tinta); }
+.galhos li { position: relative; }
+.galhos li::before { content: ""; position: absolute; left: 50%; top: -22px; width: 2px; height: 16px; background: var(--tinta); }
+.galhos img { max-width: 64px; }
+.vitrine { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.vitrine figure { margin: 0; text-align: center; }
+.vitrine img { width: 100%; max-width: 64px; height: auto; image-rendering: pixelated; }
+.vitrine figcaption { font: 700 14px/1.2 var(--titulo); font-stretch: 112%; margin-top: 6px; }
+
+.funcoes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; max-width: 980px; }
+.funcoes li { color: var(--apagado); }
+.funcoes b { display: block; color: var(--tinta); font: 800 17px/1.3 var(--titulo); font-stretch: 112%; margin-bottom: 2px; }
+
+/* especificações, com o pontilhado de manual */
+.specs { margin: 0; max-width: 760px; }
+.specs div { display: flex; align-items: baseline; gap: 10px; padding-block: 7px; }
+.specs dt { font-weight: 650; white-space: nowrap; }
+.specs div::before { content: ""; order: 1; flex: 1 1 24px; border-bottom: 2px dotted var(--lcd-meio); transform: translateY(-4px); }
+.specs dd { order: 2; margin: 0; color: var(--apagado); text-align: right; }
+.nota { font-size: 13px; color: var(--apagado); margin-top: 14px; }
+
+.perguntas { display: flex; flex-direction: column; max-width: 820px; }
+.perguntas details { border-bottom: 2px solid var(--linha); }
+.perguntas summary { cursor: pointer; padding: 18px 0; font: 750 18px/1.3 var(--titulo); font-stretch: 108%; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .perguntas summary::-webkit-details-marker { display: none; }
-.perguntas summary::after { content: "+"; font: 700 20px/1 var(--display); color: var(--destaque); }
+.perguntas summary::after { content: "+"; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 20px/1 var(--corpo); color: var(--laranja-tinta); background: var(--laranja); box-shadow: inset 0 -2px 0 var(--laranja-funda); }
 .perguntas details[open] summary::after { content: "−"; }
-.perguntas details p { margin: 0; padding: 0 16px 16px; color: var(--apagado); max-width: 70ch; }
-.fim { text-align: center; padding-block: 72px; border-top: 2px solid var(--linha); }
-.fim h2 { margin-bottom: 22px; }
-footer { border-top: 2px solid var(--linha); padding-block: 28px; font-size: 13px; color: var(--apagado); }
+.perguntas details p { margin: 0; padding: 0 0 20px; color: var(--apagado); max-width: 68ch; }
+
+.fim { text-align: center; padding-block: 24px 96px; }
+.fim h2 { font-size: clamp(30px, 4vw, 52px); margin-bottom: 10px; }
+.fim p { color: var(--apagado); margin: 0 0 26px; }
+.fim .botao { font-size: 19px; padding: 16px 26px; }
+footer { padding-block: 28px; font-size: 13px; color: var(--apagado); border-top: 2px solid var(--linha); }
 footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 
-@media (max-width: 900px) {
-  .cena, .duas { grid-template-columns: 1fr; }
-  .galeria { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .galeria.oito { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .numeros { grid-template-columns: 1fr; }
+@media (max-width: 960px) {
+  .chamada, .cena, .duas { grid-template-columns: 1fr; }
+  .chamada { gap: 16px; }
+  .galhos, .vitrine { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 22px; }
+  .galhos::before, .galhos li::before { display: none; }
+  .raiz { padding-bottom: 14px; } .raiz::after { height: 10px; }
+  .funcoes { grid-template-columns: 1fr; }
 }
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   body { font-size: 16px; }
   .topo nav a:not(.botao) { display: none; }
-  .marca { font-size: 17px; white-space: nowrap; }
-  .topo nav a.botao { font-size: 14px; padding: 9px 11px; white-space: nowrap; }
-  .visuais-escolha { grid-template-columns: repeat(4, 1fr); }
-  .chat { width: 42%; }
-  .galeria { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .adocao { padding: 16px; }
+  .marca { font-size: 16px; white-space: nowrap; }
+  .topo nav a.botao { font-size: 14px; padding: 10px 13px; white-space: nowrap; }
+  .aparelho { padding-top: 28px; }
+  .argola { width: 36px; height: 36px; margin-left: -18px; border-width: 5px; } .argola::after { top: 20px; width: 18px; height: 18px; margin-left: -9px; }
+  .ovo { padding: 17% 8% 9%; border-radius: 50% 50% 46% 46% / 38% 38% 30% 30%; }
+  .controles-ovo { padding: 0 6%; gap: 10px; }
+  .botoes { gap: 12px; }
+  .frente { padding: 10px 10px 12px; border-radius: 16px; }
+  .icones svg { width: 16px; height: 16px; }
+  .chave .op { display: none; }
+  .visuais-escolha { gap: 3px; }
+  .chat { width: 44%; }
+  .ficha .corpo, .ficha header { padding-inline: 16px; }
+  .lista-comandos li { grid-template-columns: 1fr; gap: 6px; }
+  .specs div { flex-wrap: wrap; } .specs div::before { display: none; } .specs dd { text-align: left; width: 100%; }
+
 }
-@media (prefers-reduced-motion: reduce) { .chat li { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chat li { animation: none; } .chave .trilho::after, .icones svg { transition: none; } }
 </style>
 </head>
 <body>
 <div style="background:#ffcf3f;color:#1a1430;font:600 14px/1.4 system-ui,sans-serif;text-align:center;padding:6px 12px">🧪 Versão de teste. Quando sair a versão final, o mascote recomeça do ovo. Achou algo estranho? Conte para quem te mandou o link.</div>
 <div class="embrulho">
   <header class="topo">
-    <a class="marca" href="#"><img src="img/cabeca.png" alt="" width="28" height="28">Mascote da Live</a>
+    <a class="marca" href="#"><i aria-hidden="true"></i>Mascote da Live</a>
     <nav aria-label="Seções">
-      <a href="#como">Como funciona</a>
+      <a href="#como">Como cuidar</a>
       <a href="#perguntas">Perguntas</a>
       <a class="botao" href="#instalar">Adotar o meu</a>
     </nav>
@@ -204,160 +293,179 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
 <main>
   <section class="abertura">
     <div class="embrulho">
-      <div class="cena">
-      <div class="esquerda">
-      <h1>Um mascote <em>vivo</em><br>na sua live.</h1>
-      <p class="lead">O chat chama pelo nome e ele obedece: <b>come, toma banho, dança, zoa o atraso do streamer</b> e muda de corpo conforme o chat trata ele.</p>
-      <ul class="selos" aria-label="Resumo">
-        <li>Grátis</li>
-        <li>Sem login</li>
-        <li>Pronto no OBS em 30 segundos</li>
-      </ul>
-
-        <div class="tela-wrap">
-          <div class="tela" id="tela">
-            <canvas class="cenario" id="cenario" width="192" height="108" aria-hidden="true"></canvas>
-            <iframe id="mascote" title="O mascote se mexendo, como aparece na live" tabindex="-1" loading="eager"></iframe>
-            <span class="aovivo">AO VIVO</span>
-            <ol class="chat" id="chat" aria-label="Chat de exemplo"></ol>
-          </div>
-          <p class="legenda">Demonstração: o chat é de mentira, o mascote é de verdade. Escolha nome, visual e cor em "Adote o seu" e veja aqui.</p>
-        </div>
+      <div class="chamada">
+        <h1>O bichinho virtual cresceu. <span>Agora ele mora na sua live.</span></h1>
+        <p class="lead">O chat chama pelo nome que você escolher e ele obedece: <b>come, toma banho, dança e zoa o atraso do streamer</b>. Muda de corpo conforme o chat trata ele. Grátis, sem login, dentro do OBS em 30 segundos.</p>
       </div>
 
-        <form class="adocao" id="instalar" autocomplete="off">
-          <h2>Adote o seu</h2>
-
-          <div class="passo">
-            <span class="n" aria-hidden="true">1</span>
-            <div class="campos">
-              <div>
-                <label for="canal">Seu canal na Twitch</label>
-                <div class="prefixo"><span aria-hidden="true">twitch.tv/</span><input type="text" id="canal" name="canal" placeholder="seucanal" maxlength="60" spellcheck="false" autocapitalize="off" inputmode="url"></div>
-                <p class="aviso" id="canalAviso" role="status"></p>
+      <div class="cena">
+        <div>
+          <div class="aparelho">
+            <span class="argola" aria-hidden="true"></span>
+            <div class="ovo">
+              <div class="frente">
+                <div class="icones" id="iconesCima" aria-hidden="true"></div>
+                <div class="moldura">
+                  <div class="tela lcd ligando" id="tela">
+                    <canvas class="cenario" id="cenario" width="192" height="108" aria-hidden="true"></canvas>
+                    <iframe id="mascote" title="O mascote se mexendo, como aparece na live" tabindex="-1" loading="eager"></iframe>
+                    <span class="aovivo">AO VIVO</span>
+                    <ol class="chat" id="chat" aria-label="Chat de exemplo"></ol>
+                  </div>
+                </div>
+                <div class="icones baixo" id="iconesBaixo" aria-hidden="true"></div>
               </div>
-              <div>
-                <label for="nome">Nome do mascote <small>(só seu: o chat e você chamam ele por esse nome)</small></label>
-                <div class="nome-linha"><input type="text" id="nome" name="nome" value="" placeholder="ex.: Pipoca" maxlength="16" spellcheck="false"><button type="button" class="secundario" id="sugerir" title="sugerir um nome">🎲 sugerir</button></div>
-                <p class="aviso" id="nomeAviso" role="status"></p>
-                <p class="voz-nome" id="nomeVoz" role="status"></p>
-                <div id="apelidoBox" hidden>
-                  <label for="apelido">Apelido de voz <small>(opcional: só para comandos falados)</small></label>
-                  <input type="text" id="apelido" placeholder="uma palavra comum, ex.: pipoca" maxlength="16" spellcheck="false">
-                  <p class="aviso" id="apelidoAviso" role="status"></p>
+              <div class="controles-ovo">
+                <button type="button" class="chave" id="modoTela" role="switch" aria-checked="false" aria-label="Ver em cores, como fica na live"><span class="op op-lcd">lcd</span><span class="trilho" aria-hidden="true"></span><span class="op op-cores">cores</span></button>
+                <div class="botoes" role="group" aria-label="Mandar um pedido pelo chat">
+                  <button type="button" data-cmd="{N}, come pizza"><i aria-hidden="true"></i>come</button>
+                  <button type="button" data-cmd="{N} banho"><i aria-hidden="true"></i>banho</button>
+                  <button type="button" data-cmd="{N} dança"><i aria-hidden="true"></i>dança</button>
                 </div>
               </div>
-              <fieldset>
-                <legend>Visual</legend>
-                <div class="visuais-escolha" id="visuais"></div>
-                <p class="nome-visual" id="nomeVisual"></p>
-              </fieldset>
-              <fieldset>
-                <legend>Cor</legend>
-                <div class="cores" id="cores"></div>
-              </fieldset>
             </div>
           </div>
+          <p class="legenda">O chat é de mentira, o mascote é de verdade. Aperte os botões para mandar um pedido, ou vire a chave para ver em cores, do jeito que aparece na live.</p>
+        </div>
 
-          <div class="passo">
-            <span class="n" aria-hidden="true">2</span>
-            <div>
-              <a class="arrastar so-pc" id="arrastar" href="#instalar" draggable="true" aria-disabled="true"><span class="alca" aria-hidden="true"></span><span id="arrastarTexto">Escreva seu canal primeiro</span></a>
-              <p class="dica so-pc">Segure o botão e solte <b>dentro da tela do OBS</b>. Ele entra no tamanho certo, no canto de baixo.</p>
-              <p class="dica so-celular">No celular não dá para arrastar. Copie o link e abra no computador onde está o OBS.</p>
-              <div class="copiar">
-                <button type="button" class="secundario" id="copiar" disabled>Copiar link</button>
-                <span class="dica" id="copiarDica" style="margin:0">ou no OBS: Fontes → + → Navegador → cole o link</span>
+        <form class="ficha" id="instalar" autocomplete="off">
+          <header>
+            <h2>Ficha de nascimento</h2>
+            <p>Preencha, arraste para o OBS e pronto.</p>
+          </header>
+          <div class="corpo">
+            <div class="passo">
+              <span class="n" aria-hidden="true">1</span>
+              <div class="campos">
+                <div>
+                  <label for="canal">Seu canal na Twitch</label>
+                  <div class="prefixo"><span aria-hidden="true">twitch.tv/</span><input type="text" id="canal" name="canal" placeholder="seucanal" maxlength="60" spellcheck="false" autocapitalize="off" inputmode="url"></div>
+                  <p class="aviso" id="canalAviso" role="status"></p>
+                </div>
+                <div>
+                  <label for="nome">Nome do mascote <small>(o chat e você chamam ele assim)</small></label>
+                  <div class="nome-linha"><input type="text" id="nome" name="nome" value="" placeholder="ex.: Pipoca" maxlength="16" spellcheck="false"><button type="button" class="secundario" id="sugerir" title="sugerir um nome">🎲 sugerir</button></div>
+                  <p class="aviso" id="nomeAviso" role="status"></p>
+                  <p class="voz-nome" id="nomeVoz" role="status"></p>
+                  <div id="apelidoBox" hidden>
+                    <label for="apelido">Apelido de voz <small>(opcional, só para comandos falados)</small></label>
+                    <input type="text" id="apelido" placeholder="uma palavra comum, ex.: pipoca" maxlength="16" spellcheck="false">
+                    <p class="aviso" id="apelidoAviso" role="status"></p>
+                  </div>
+                </div>
+                <fieldset>
+                  <legend>Visual</legend>
+                  <div class="visuais-escolha" id="visuais"></div>
+                  <p class="nome-visual" id="nomeVisual"></p>
+                </fieldset>
+                <fieldset>
+                  <legend>Cor</legend>
+                  <div class="cores" id="cores"></div>
+                </fieldset>
               </div>
-              <input class="link-manual" id="linkManual" type="text" readonly hidden aria-label="Link do mascote para colar no OBS">
             </div>
-          </div>
 
-          <div class="passo">
-            <span class="n" aria-hidden="true">3</span>
-            <div>
-              Escreva no seu chat: <kbd id="primeiro">(nome) oi</kbd>
-              <p class="dica">Pronto. A partir daí o chat cuida dele.</p>
+            <div class="passo">
+              <span class="n" aria-hidden="true">2</span>
+              <div>
+                <a class="arrastar so-pc" id="arrastar" href="#instalar" draggable="true" aria-disabled="true"><span class="alca" aria-hidden="true"></span><span id="arrastarTexto">Escreva seu canal primeiro</span></a>
+                <p class="dica so-pc">Segure o botão e solte <b>dentro da tela do OBS</b>. Ele entra no tamanho certo, no canto de baixo.</p>
+                <p class="dica so-celular">No celular não dá para arrastar. Copie o link e abra no computador onde está o OBS.</p>
+                <div class="copiar">
+                  <button type="button" class="secundario" id="copiar" disabled>Copiar link</button>
+                  <span class="dica" id="copiarDica" style="margin:0">ou no OBS: Fontes, +, Navegador, e cole o link</span>
+                </div>
+                <input class="link-manual" id="linkManual" type="text" readonly hidden aria-label="Link do mascote para colar no OBS">
+              </div>
             </div>
-          </div>
 
-          <p class="mais">Quer posição, tamanho ou som? <a href="app/nascer.html">Mais opções</a>. Depois de instalado: <a href="app/painel.html" id="linkPainel">painel do streamer</a>.</p>
+            <div class="passo">
+              <span class="n" aria-hidden="true">3</span>
+              <div>
+                Escreva no seu chat: <span class="lcd-tira" id="primeiro">(nome) oi</span>
+                <p class="dica">A partir daí o chat cuida dele.</p>
+              </div>
+            </div>
+
+            <p class="mais">Quer posição, tamanho ou som? <a href="app/nascer.html">Mais opções</a>. Depois de instalado: <a href="app/painel.html" id="linkPainel">painel do streamer</a>.</p>
+          </div>
         </form>
       </div>
     </div>
   </section>
 
-  <section class="bloco" id="como">
+  <section class="parte" id="como">
+    <div class="embrulho manual">
+      <div class="duas">
+        <div>
+          <h2>Como o chat cuida dele</h2>
+          <p class="texto">Todo pedido começa pelo nome que você deu. Assim ele não briga com os outros bots do canal e ninguém chama sem querer.</p>
+          <p class="texto">Fome, limpeza, diversão e carinho caem durante a live. Se ninguém cuida, ele avisa, vai piorando e faz drama. Bits e subs também cuidam dele, e quem doou aparece agradecido na tela.</p>
+        </div>
+        <ul class="lista-comandos">
+          <li><span class="lcd-tira"><span class="cmd-nome">Bolota</span>, come pizza</span><p>Ele come. Cada personalidade tem comida preferida e comida que odeia.</p></li>
+          <li><span class="lcd-tira"><span class="cmd-nome">Bolota</span> banho</span><p>Toma banho. Sem banho ele vai ficando manchado, fedido e com mosca.</p></li>
+          <li><span class="lcd-tira"><span class="cmd-nome">Bolota</span> dança</span><p>Dança, comemora, dá carinho, brinca com a bola.</p></li>
+          <li><span class="lcd-tira"><span class="cmd-nome">Bolota</span> geral</span><p>Mostra fome, limpeza, diversão e carinho em barrinhas.</p></li>
+          <li><span class="lcd-tira"><span class="cmd-nome">Bolota</span>, quem foi Santos Dumont?</span><p>Responde com a Wikipédia. Assunto delicado ele desvia.</p></li>
+          <li><span class="lcd-tira"><span class="cmd-nome">Bolota</span> meta</span><p>Diz quanto falta para a meta do canal e lembra o chat na reta final.</p></li>
+        </ul>
+      </div>
+
+      <h3>As barrinhas podem ir para o seu layout</h3>
+      <div class="duas">
+        <p class="texto">Todas juntas ou uma por vez, como outra fonte do OBS. Elas acompanham o mascote ao vivo.</p>
+        <div class="barras-moldura"><iframe class="barras-demo" id="barrasDemo" title="Barrinhas das necessidades" tabindex="-1" loading="lazy"></iframe></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="parte">
     <div class="embrulho">
-      <p class="comando"><b>rafinha:</b> <span><span class="cmd-nome">Bolota</span>, come pizza</span></p>
-      <h2 class="titulo">O chat cuida dele, pelo nome</h2>
-      <p>Todo pedido começa pelo nome que você deu. Assim ele não briga com os outros bots do canal e ninguém chama sem querer.</p>
-      <ul class="lista-comandos">
-        <li><kbd><span class="cmd-nome">Bolota</span>, come pizza</kbd><span>Ele come. Cada personalidade tem comida preferida e comida que odeia.</span></li>
-        <li><kbd><span class="cmd-nome">Bolota</span> banho</kbd><span>Toma banho. Sem banho ele vai ficando manchado, fedido e com mosca.</span></li>
-        <li><kbd><span class="cmd-nome">Bolota</span> dança</kbd><span>Dança, comemora, dá carinho, brinca com a bola.</span></li>
-        <li><kbd><span class="cmd-nome">Bolota</span> geral</kbd><span>Mostra fome, limpeza, diversão e carinho em barrinhas.</span></li>
-        <li><kbd><span class="cmd-nome">Bolota</span>, quem foi Santos Dumont?</kbd><span>Responde com a Wikipédia. Assunto delicado ele desvia.</span></li>
-        <li><kbd><span class="cmd-nome">Bolota</span> meta</kbd><span>Diz quanto falta para a meta do canal e lembra o chat na reta final.</span></li>
+      <h2>Árvore de evolução</h2>
+      <p class="texto">Todo mascote nasce Neutro. Conforme o chat trata ele, o corpo e o jeito mudam. Cada canal acaba com um mascote diferente.</p>
+      <div class="arvore" id="formas"></div>
+      <h3>O estilo é você que escolhe</h3>
+      <div class="vitrine" id="visuaisGaleria"></div>
+    </div>
+  </section>
+
+  <section class="parte">
+    <div class="embrulho manual">
+      <h2>Quem manda é você</h2>
+      <p class="texto">Feito para lives de 2 a 8 horas: fala no ritmo do chat e não enche.</p>
+      <ul class="funcoes">
+        <li><b>Silêncio na hora</b>"<span class="cmd-nome">Bolota</span>, silêncio", "fala menos", "some", "volta". Só você e os mods.</li>
+        <li><b>Pela sua voz</b>Fale "<span class="cmd-nome">Bolota</span>, fica quieto" no microfone, sem digitar. O reconhecimento roda no seu computador.</li>
+        <li><b>Modo filme</b>Em react e filme ele assiste quieto. Em chat grande, fala menos.</li>
+        <li><b>Sem barulho</b>Não faz som por padrão. Nada de plim a cada frase.</li>
+        <li><b>Painel do streamer</b>Ajusta o quanto ele fala, o humor, as metas e o visual ao vivo, como doca do OBS.</li>
+        <li><b>Humor ácido ou leve</b>"Nossa, atrasou hoje, hein." Ou não. Você escolhe.</li>
+        <li><b>Lembra do canal</b>Conhece quem é frequente, guarda bordões e recordes. Só fala de quem está ativo.</li>
       </ul>
     </div>
   </section>
 
-  <section class="bloco">
-    <div class="embrulho duas">
-      <div>
-        <p class="comando"><b>bia_ttv:</b> <span><span class="cmd-nome">Bolota</span> geral</span></p>
-        <h2 class="titulo">Um bichinho virtual na tela</h2>
-        <p class="texto">Fome, limpeza, diversão e carinho caem durante a live. Se ninguém cuidar, ele avisa, vai piorando e faz drama. Bits e subs também cuidam dele. E quem doou aparece agradecido na tela.</p>
-        <p class="texto">As barrinhas podem ir para o seu layout, todas juntas ou uma por vez, como outra fonte do OBS.</p>
-      </div>
-      <div class="barras-moldura"><iframe class="barras-demo" id="barrasDemo" title="Barrinhas das necessidades" tabindex="-1" loading="lazy"></iframe></div>
-    </div>
-  </section>
-
-  <section class="bloco">
+  <section class="parte">
     <div class="embrulho">
-      <p class="comando"><b>duda.exe:</b> <span>kkkkkkkkkkk</span></p>
-      <h2 class="titulo">Ele vira o que o chat faz dele</h2>
-      <p>Todo mascote nasce Neutro. Conforme o chat trata ele, o corpo e o jeito mudam. Cada canal acaba com um mascote diferente.</p>
-      <div class="galeria" id="formas"></div>
-      <h3 class="sub">E o estilo é você que escolhe</h3>
-      <div class="galeria oito" id="visuaisGaleria"></div>
-    </div>
-  </section>
-
-  <section class="bloco">
-    <div class="embrulho">
-      <p class="comando"><b>streamer:</b> <span><span class="cmd-nome">Bolota</span>, silêncio</span></p>
-      <h2 class="titulo">Quem manda é você</h2>
-      <p>Ele foi feito para lives de 2 a 8 horas: fala no ritmo do chat e não enche.</p>
-      <ul class="controles">
-        <li><b>Silêncio na hora.</b> "Bolota, silêncio", "fala menos", "some", "volta". Só você e os mods.</li>
-        <li><b>Modo filme.</b> Em react e filme ele assiste quieto. Em chat grande, fala menos.</li>
-        <li><b>Sem barulho.</b> Não faz som por padrão. Nada de plim a cada frase.</li>
-        <li><b>Painel do streamer.</b> Ajusta o quanto ele fala, o humor, as metas e o visual ao vivo, como doca do OBS.</li>
-        <li><b>Humor ácido ou leve.</b> "Nossa, atrasou hoje, hein." Ou não. Você escolhe.</li>
-        <li><b>Lembra do canal.</b> Conhece quem é frequente, guarda bordões e recordes. Só fala de quem está ativo.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="bloco">
-    <div class="embrulho">
-      <h2 class="titulo">Leve de verdade</h2>
-      <p>Se roubar processamento, ninguém usa. Ele roda dentro do OBS como qualquer fonte de navegador.</p>
-      <div class="numeros">
-        <div><strong>&lt;5%</strong><span>de um núcleo do processador, com o chat movimentado</span></div>
-        <div><strong>~5 MB</strong><span>de memória</span></div>
-        <div><strong>0</strong><span>programas para instalar. Nem conta para criar.</span></div>
-      </div>
+      <h2>Especificações</h2>
+      <p class="texto">Se roubar processamento, ninguém usa. Ele roda dentro do OBS como qualquer fonte de navegador.</p>
+      <dl class="specs">
+        <div><dt>Processador</dt><dd>menos de 5% de um núcleo, com o chat movimentado</dd></div>
+        <div><dt>Memória</dt><dd>uns 5 MB</dd></div>
+        <div><dt>Instalação</dt><dd>arrastar um botão para o OBS</dd></div>
+        <div><dt>Conta ou login</dt><dd>nenhum</dd></div>
+        <div><dt>Funciona em</dt><dd>OBS, Streamlabs e qualquer programa com fonte de navegador</dd></div>
+        <div><dt>Plataforma</dt><dd>Twitch</dd></div>
+        <div><dt>Pilhas</dt><dd>não usa</dd></div>
+      </dl>
       <p class="nota">Medido em teste, em computador sem placa de vídeo, a 60 quadros por segundo.</p>
     </div>
   </section>
 
-  <section class="bloco" id="perguntas">
+  <section class="parte" id="perguntas">
     <div class="embrulho">
-      <h2 class="titulo">Perguntas</h2>
+      <h2>Perguntas</h2>
       <div class="perguntas">
         <details><summary>É grátis mesmo?</summary><p>Sim. Tudo o que está nesta página é grátis e continua grátis. Mais para frente vão aparecer roupas e visuais extras, opcionais, que o próprio chat vai poder dar de presente para o mascote.</p></details>
         <details><summary>Preciso fazer login ou dar acesso à minha conta?</summary><p>Não. Ele lê o chat como um visitante, só com o nome do canal. Bits, subs e raids ele já enxerga assim. Uma conexão oficial opcional, que vai liberar seguidores, metas e hype train, chega em breve.</p></details>
@@ -372,7 +480,8 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
 
   <section class="fim">
     <div class="embrulho">
-      <h2 class="titulo">Seu chat merece um mascote.</h2>
+      <h2>Seu chat vai cuidar bem dele.</h2>
+      <p>Ou não. Aí ele vira Ranzinza, e a culpa é do chat.</p>
       <a class="botao" href="#instalar">Adotar o meu, de graça</a>
     </div>
   </section>
@@ -380,13 +489,12 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
 
 <footer>
   <div class="embrulho">
-    <span>Mascote da Live · feito no Brasil</span>
+    <span>Mascote da Live, feito no Brasil.</span>
     <span>Twitch é marca da Twitch Interactive. Este projeto não é afiliado à Twitch.</span>
   </div>
 </footer>
-
-<script src="app/core/escuta.js?v=202612030446"></script>
-<script src="app/core/nome-mascote.js?v=202612030446"></script>
+<script src="app/core/escuta.js?v=202612030612"></script>
+<script src="app/core/nome-mascote.js?v=202612030612"></script>
 <script>
 (function () {
   "use strict";
@@ -417,11 +525,13 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
     l.innerHTML = '<input type="radio" name="cor" value="' + c[0] + '" aria-label="' + c[1] + '"><span style="background:#' + c[0] + '"></span>';
     $("cores").appendChild(l);
   });
-  FORMAS.forEach(function (f) {
-    var fg = document.createElement("figure");
-    fg.innerHTML = '<img src="img/forma-' + f[0] + '.png" alt="" width="39" height="74" loading="lazy"><figcaption><b>' + f[1] + "</b>" + f[2] + "</figcaption>";
-    $("formas").appendChild(fg);
-  });
+  (function arvore() {
+    function fig(f) { return '<img src="img/forma-' + f[0] + '.png" alt="" width="39" height="74" loading="lazy"><figcaption><b>' + f[1] + "</b>" + f[2] + "</figcaption>"; }
+    var raiz = document.createElement("figure"); raiz.className = "raiz"; raiz.innerHTML = fig(FORMAS[0]); $("formas").appendChild(raiz);
+    var ul = document.createElement("ul"); ul.className = "galhos";
+    FORMAS.slice(1).forEach(function (f) { var li = document.createElement("li"), fg = document.createElement("figure"); fg.innerHTML = fig(f); li.appendChild(fg); ul.appendChild(li); });
+    $("formas").appendChild(ul);
+  })();
   VISUAIS.forEach(function (v) {
     var fg = document.createElement("figure");
     fg.innerHTML = '<img src="img/visual-' + v[0] + '.png" alt="" width="39" height="74" loading="lazy"><figcaption><b>' + v[1] + "</b></figcaption>";
@@ -497,8 +607,8 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
   $("canal").addEventListener("input", function () { st.canal = limpaCanal(this.value); atualiza(); });
   $("canal").addEventListener("blur", function () { if (st.canal) this.value = st.canal; });
   $("nome").addEventListener("input", function () { st.nome = limpaNome(this.value); mexeuNome = true; atualiza(); vozDepois(); });
-  $("visuais").addEventListener("change", function (e) { st.visual = e.target.value; atualiza(true); });
-  $("cores").addEventListener("change", function (e) { st.cor = e.target.value; atualiza(true); });
+  $("visuais").addEventListener("change", function (e) { st.visual = e.target.value; modoTela(true); atualiza(true); });
+  $("cores").addEventListener("change", function (e) { st.cor = e.target.value; modoTela(true); atualiza(true); });
   $("instalar").addEventListener("submit", function (e) { e.preventDefault(); });
 
   /* arrastar: o OBS cria a fonte de navegador sozinho com o link solto nele (nome, largura e altura vão no link) */
@@ -537,7 +647,7 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
   frame.addEventListener("load", function () { if (frame.src && frame.src !== "about:blank" && !descarregado) iniciaChat(); });
 
   /* o chat de mentira: cada mensagem aparece aqui e vai para o mascote de verdade */
-  var NICKS = { ana_gamer: "#ff9ad5", rafinha: "#7fd1ff", "duda.exe": "#b6f27a", caio_br: "#ffb35c", bia_ttv: "#c9a7ff", mari_play: "#ffd23f", lu_: "#7ff0d0", visitante: "#e0e0e0" };
+  var NICKS = { "você": "#ffb37a", ana_gamer: "#ff9ad5", rafinha: "#7fd1ff", "duda.exe": "#b6f27a", caio_br: "#ffb35c", bia_ttv: "#c9a7ff", mari_play: "#ffd23f", lu_: "#7ff0d0", visitante: "#e0e0e0" };
   var ROTEIRO = [
     { u: "ana_gamer", t: "boa noite chat" }, { u: "ana_gamer", t: "oi {N}" }, { u: "rafinha", t: "{N}, come pizza" },
     { u: "duda.exe", t: "kkkkkkkkkk" }, { u: "duda.exe", t: "{N} dança" }, { u: "caio_br", t: "o streamer atrasou de novo" },
@@ -560,7 +670,7 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
     var m = ROTEIRO[passo % ROTEIRO.length]; passo++;
     if (m.site && !SITE) { timer = setTimeout(manda, 200); return; }
     var txt = m.t.replace("{N}", st.nome || "Bolota");
-    mostra(m, txt);
+    mostra(m, txt); acende(m.bits ? "bits" : txt);
     try {
       var mz = frame.contentWindow && frame.contentWindow.__mascote;
       if (mz) mz.push(m.bits ? { type: "cheer", user: m.u, bits: m.bits, text: "Cheer" + m.bits + " " + txt } : { type: "chat", user: m.u, text: txt, rank: 0 });
@@ -618,6 +728,56 @@ footer .embrulho { display: flex; flex-wrap: wrap; justify-content: space-betwee
     function laco(agora) { if (visivel && !document.hidden && agora - ultimo > 160) { ultimo = agora; desenha(agora); } requestAnimationFrame(laco); }
     desenha(performance.now());
     if (!reduz) requestAnimationFrame(laco);
+  })();
+
+  /* ---------- o aparelho ---------- */
+  /* os ícones de bichinho virtual em volta da tela (8×8 pixels cada); acendem quando o chat pede aquilo */
+  var ICONES = [
+    ["comida", /come|pizza|toma|fome/, "..####..|.######.|########|........|########|........|########|.######."],
+    ["banho", /banho|limpeza/, "...#....|...#....|..###...|.#####..|#######.|#######.|.#####..|..###..."],
+    ["danca", /dan[cç]a|festa|brinca/, "....###.|....#.##|....#...|....#...|..###...|.####...|.###....|........"],
+    ["carinho", /carinho|\boi\b|amo/, ".##..##.|########|########|########|.######.|..####..|...##...|........"],
+    ["medidor", /geral|meta|barr/, "......#.|......#.|....#.#.|....#.#.|..#.#.#.|..#.#.#.|#.#.#.#.|########"],
+    ["fala", /kkk|piada|atrasou|que mascote/, "########|#......#|#.#.#..#|#......#|########|..##....|.#......|........"],
+    ["bits", /^bits$/, "...##...|..####..|.######.|########|.######.|..####..|...##...|........"],
+    ["sono", /noite|dorme|sono/, "..####..|.###....|###.....|###.....|###.....|.###....|..####..|........"]
+  ];
+  var svgIcone = {};
+  ICONES.forEach(function (ic, i) {
+    var r = ""; ic[2].split("|").forEach(function (linha, y) { for (var x = 0; x < 8; x++) if (linha[x] === "#") r += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>'; });
+    var div = document.createElement("div");
+    div.innerHTML = '<svg viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges">' + r + "</svg>";
+    svgIcone[ic[0]] = div.firstChild;
+    $(i < 4 ? "iconesCima" : "iconesBaixo").appendChild(div.firstChild);
+  });
+  function acende(txt) {
+    var t = String(txt).toLowerCase();
+    ICONES.forEach(function (ic) {
+      if (!ic[1].test(t)) return;
+      var s = svgIcone[ic[0]]; s.classList.add("aceso");
+      clearTimeout(s.t); s.t = setTimeout(function () { s.classList.remove("aceso"); }, 1600);
+    });
+  }
+  /* a chave da tela: LCD (o bichinho virtual) ou cores (como fica de verdade na live) */
+  function modoTela(cores) {
+    $("modoTela").setAttribute("aria-checked", cores ? "true" : "false");
+    tela.classList.toggle("lcd", !cores);
+  }
+  $("modoTela").addEventListener("click", function () { modoTela(this.getAttribute("aria-checked") !== "true"); });
+  /* os três botões mandam o pedido pelo chat, como se fosse você */
+  Array.prototype.forEach.call(document.querySelectorAll(".botoes button"), function (b) {
+    b.addEventListener("click", function () {
+      var txt = b.getAttribute("data-cmd").replace("{N}", st.nome || "Bolota");
+      mostra({ u: "você" }, txt); acende(txt);
+      try { var mz = frame.contentWindow && frame.contentWindow.__mascote; if (mz) mz.push({ type: "chat", user: "voce", text: txt, rank: 3 }); } catch (e) { /* prévia em outro endereço */ }
+    });
+  });
+  /* a tela liga: os ícones acendem um a um, depois aparece a live */
+  (function liga() {
+    var todos = ICONES.map(function (ic) { return svgIcone[ic[0]]; });
+    if (reduz) { tela.classList.remove("ligando"); return; }
+    todos.forEach(function (s, i) { setTimeout(function () { s.classList.add("aceso"); }, 120 + i * 70); });
+    setTimeout(function () { todos.forEach(function (s) { s.classList.remove("aceso"); }); tela.classList.remove("ligando"); }, 120 + todos.length * 70 + 260);
   })();
 
   /* as barrinhas de verdade, em modo demonstração */
