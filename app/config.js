@@ -210,7 +210,7 @@ window.MASCOTE_CONFIG = {
   /* SITE: o endereço que ele diz quando alguém no chat pergunta "que mascote é esse?" ou "Bolota, quem é você?".
      Vazio = o endereço de onde a fonte foi carregada (o site oficial, quando instalado por lá). Ele só diz quando
      perguntam, no máximo uma vez a cada 10 minutos, e o streamer desliga no painel ("divulgar") ou com divulgar=0 no link. */
-  versao: "202612220157",
+  versao: "202612221838",
   site: "chatcuida.com.br",
 
   /* CUIDADOS: o chat cuida dele. Quatro medidores (barriga, limpeza, diversão, carinho) que caem devagar

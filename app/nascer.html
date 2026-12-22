@@ -82,8 +82,8 @@
   .arrasta:active { cursor: grabbing; }
   #obsStatus { min-height: 20px; font-size: 14px; margin-top: 8px; }
   #obsStatus.ok { color: #2f6b3a; } #obsStatus.erro { color: #b3261e; }
-  .formas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  @media (max-width: 820px) { .formas { grid-template-columns: repeat(3, 1fr); } }
+  .formas { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; }
+  @media (max-width: 1000px) { .formas { grid-template-columns: repeat(3, 1fr); } }
   .forma { background: #fff; border: 2px solid var(--line); border-radius: 10px; text-align: center; padding: 4px 4px 8px; }
   .forma .pv { position: relative; width: 100%; aspect-ratio: 1.1; overflow: hidden; background: var(--lcd); border-radius: 6px; }
   .forma canvas { position: absolute; width: 175%; left: -37.5%; bottom: -8%; image-rendering: pixelated; display: block; }
@@ -95,6 +95,8 @@
 <body>
 <div style="background:#ffcf3f;color:#1a1430;font:600 14px/1.4 system-ui,sans-serif;text-align:center;padding:6px 12px">🧪 Versão de teste. Quando sair a versão final, o mascote recomeça do ovo. Achou algo estranho? Conte para quem te mandou o link.</div>
 <div class="wrap">
+  <p id="voltar" hidden style="margin:0 0 10px;font-size:15px"><a href="../">← Voltar ao início</a></p>
+  <script>if (/\/app\/nascer\.html$/.test(location.pathname)) document.getElementById("voltar").hidden = false;</script>
   <h1>Adote seu mascote 🥚</h1>
   <p class="lead">Ele nasce <b>neutro</b>. O jeito que o seu chat convive com ele, rindo, dando carinho, hypando, doando ou fazendo ele trabalhar demais, decide no que ele vai evoluir.</p>
 
@@ -192,22 +194,22 @@
   </div>
 
   <div class="box" style="margin-top:18px">
-    <h2>3. No que ele pode virar</h2>
+    <h2>No que ele pode virar</h2>
     <div class="formas" id="formas"></div>
     <p class="note" style="margin:10px 0 0">Ele evolui ao vivo depois de algumas lives de convivência, com direito a clarão e plaquinha "EVOLUIU!". Mods podem adiantar com <b>!evoluir</b>.</p>
   </div>
 </div>
 
-<script src="config.js?v=202612220157"></script>
-<script src="core/dinamica.js?v=202612220157"></script>
-<script src="core/obs-instalar.js?v=202612220157"></script>
-<script src="core/escuta.js?v=202612220157"></script>
-<script src="core/nome-mascote.js?v=202612220157"></script>
-<script src="pet/renderer.js?v=202612220157"></script>
-<script src="pet/species-gosma.js?v=202612220157"></script>
-<script src="pet/humanoid.js?v=202612220157"></script>
-<script src="pet/especie-humanoide.js?v=202612220157"></script>
-<script src="pet/humanoid-renderer.js?v=202612220157"></script>
+<script src="config.js?v=202612221838"></script>
+<script src="core/dinamica.js?v=202612221838"></script>
+<script src="core/obs-instalar.js?v=202612221838"></script>
+<script src="core/escuta.js?v=202612221838"></script>
+<script src="core/nome-mascote.js?v=202612221838"></script>
+<script src="pet/renderer.js?v=202612221838"></script>
+<script src="pet/species-gosma.js?v=202612221838"></script>
+<script src="pet/humanoid.js?v=202612221838"></script>
+<script src="pet/especie-humanoide.js?v=202612221838"></script>
+<script src="pet/humanoid-renderer.js?v=202612221838"></script>
 <script>
 (function () {
   "use strict";
@@ -379,13 +381,16 @@
 
   /* ---------- formas possíveis (na cor e forma escolhidas) ---------- */
   var formas = $("formas"), formCanvases = [];
-  ["neutro", "zoeiro", "carinhoso", "gamer", "magnata", "ranzinza"].forEach(function (k) {
+  /* as três formas novas não existem na espécie antiga (gosma): o texto diz que chat leva a elas, igual ao site */
+  var GATILHO = { baixinho: "chat salgado: reclamação e CAPS LOCK", nojento: "chat que fala nojeira", alto: "chat calmo, de textão" };
+  ["neutro", "zoeiro", "carinhoso", "gamer", "magnata", "ranzinza", "baixinho", "nojento", "alto"].forEach(function (k) {
+    if (!sp.forms[k]) return;
     var f = sp.forms[k];
     var d = document.createElement("div"); d.className = "forma" + (k === "neutro" ? " base" : "");
     var pv = document.createElement("div"); pv.className = "pv"; d.appendChild(pv);
     var c = document.createElement("canvas"); pv.appendChild(c);
     var b = document.createElement("b"); b.textContent = f.nome; d.appendChild(b);
-    var s = document.createElement("span"); s.textContent = k === "neutro" ? "como ele nasce" : ((M.species.gosma.forms[k] || {}).descricao || f.descricao); d.appendChild(s);
+    var s = document.createElement("span"); s.textContent = k === "neutro" ? "como ele nasce" : (GATILHO[k] || (M.species.gosma.forms[k] || {}).descricao || f.descricao); d.appendChild(s);
     formas.appendChild(d);
     formCanvases.push({ k: k, c: c });
   });
