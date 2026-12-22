@@ -2,10 +2,10 @@
 
 Um bichinho em pixel art que mora no overlay da live, reage ao chat da Twitch e é cuidado pelo chat.
 
-**Site de teste:** https://koello.github.io/mascote-da-live/
+**Site de teste:** https://chatcuida.com.br
 
 Este repositório guarda só o site já montado (página + mascote em `app/`), publicado pelo GitHub Pages.
-É uma versão de teste: o endereço definitivo vai mudar, e quando mudar o mascote de quem testou recomeça do ovo.
+É uma versão de teste: quando sair a versão final, o mascote de quem testou recomeça do ovo.
 
 O mascote só lê o chat (como visitante) e não recebe nem repassa dinheiro. O reconhecimento de voz, quando ligado,
 roda no computador do streamer: o áudio não sai da máquina. Créditos de terceiros: `app/voz/LEIAME.md` (Vosk,
